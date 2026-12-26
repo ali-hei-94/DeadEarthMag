@@ -1,0 +1,52 @@
+---
+/**
+ * The video of an article (its Short, or the Saturday video), on the article page.
+ * Nothing is loaded from YouTube until the visitor presses play: the box shows our own cover picture, and the player (youtube-nocookie)
+ * is built on the click. Without JavaScript the same box is a plain link to the video on YouTube.
+ * Ids and covers come from scripts/site-videos.mjs (config/youtube-videos.json, public/assets/video/<id>.webp).
+ */
+interface Props {
+  id: string;
+  title: string;
+  watch: string;
+  open: string;
+  note: string;
+  /** a Short is tall (9:16); the Saturday video is wide (16:9) */
+  tall?: boolean;
+}
+
+const { id, title, watch, open, note, tall = false } = Astro.props;
+const href = `https://www.youtube.com/watch?v=${id}`;
+const poster = `/assets/video/${id}.webp`;
+---
+
+<figure class:list={['art-video', { 'art-video--tall': tall }]} data-yt={id}>
+  <a class="art-video__play" href={href} target="_blank" rel="noopener noreferrer" data-title={title} aria-label={`${watch}: ${title}`}>
+    <img src={poster} alt="" width={tall ? 540 : 960} height={tall ? 960 : 540} loading="lazy" decoding="async" />
+    <span class="art-video__icon" aria-hidden="true"></span>
+    <span class="art-video__label">{watch}</span>
+  </a>
+  <figcaption class="art-video__note">{note} · <a href={href} target="_blank" rel="noopener noreferrer">{open}</a></figcaption>
+</figure>
+
+<script>
+  /* the click builds the player: nothing from YouTube is requested before it */
+  document.querySelectorAll<HTMLAnchorElement>('.art-video__play').forEach((link) => {
+    const box = link.closest<HTMLElement>('.art-video');
+    const id = box?.dataset.yt;
+    if (!box || !id) return;
+    link.addEventListener('click', (event) => {
+      if (event.metaKey || event.ctrlKey || event.shiftKey) return;
+      event.preventDefault();
+      const frame = document.createElement('iframe');
+      frame.src = `https://www.youtube-nocookie.com/embed/${id}?autoplay=1&rel=0&playsinline=1`;
+      frame.title = link.dataset.title ?? '';
+      frame.allow = 'autoplay; encrypted-media; picture-in-picture; fullscreen';
+      frame.allowFullscreen = true;
+      frame.referrerPolicy = 'strict-origin-when-cross-origin';
+      frame.className = 'art-video__frame';
+      link.replaceWith(frame);
+      box.classList.add('is-playing');
+    });
+  });
+</script>

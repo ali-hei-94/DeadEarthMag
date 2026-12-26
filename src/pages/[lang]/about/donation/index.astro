@@ -1,0 +1,62 @@
+---
+import PageContent from '../../../../components/PageContent.astro';
+import { getLocale, isLocale, locales, localizedPath, t } from '../../../../lib/i18n';
+import { COINS } from '../../../../lib/donate';
+
+export function getStaticPaths() {
+  return locales.map((lang) => ({ params: { lang } }));
+}
+
+const locale = getLocale(Astro.params.lang);
+if (!isLocale(Astro.params.lang ?? '')) {
+  return Astro.redirect('/en/');
+}
+const dict = t(locale);
+const pg = dict.pages;
+const steps = [
+  { title: pg.step1, text: pg.step1Text },
+  { title: pg.step2, text: pg.step2Text },
+  { title: pg.step3, text: pg.step3Text },
+];
+---
+
+<PageContent locale={locale} slug="donation" path="about/donation" kind="donation" parent={{ path: 'about', name: dict.footer.about }}>
+  <Fragment slot="hero">
+    <div class="pg-actions">
+      <button type="button" class="pg-btn" data-open-donate>{pg.donateBtn}</button>
+      <a class="pg-btn pg-btn--line" href={localizedPath(locale, 'about')}>{dict.footer.about}</a>
+    </div>
+  </Fragment>
+  <Fragment slot="top">
+    <section class="pg-pledge" aria-label={pg.pledgeLabel}>
+      <span class="pg-pledge__big" aria-hidden="true">{pg.pledgeBig}</span>
+      <p class="pg-pledge__text">{pg.pledgeLabel}</p>
+      <div class="pg-split">
+        <div class="pg-split__bar" aria-hidden="true"><i></i><i></i></div>
+        <ul>
+          <li>{pg.splitPlanet}</li>
+          <li>{pg.splitMag}</li>
+        </ul>
+      </div>
+    </section>
+    <section aria-labelledby="steps-title">
+      <h2 class="pg-section-title" id="steps-title">{pg.stepsTitle}</h2>
+      <ol class="pg-steps">
+        {steps.map((s) => <li><h3>{s.title}</h3><p>{s.text}</p></li>)}
+      </ol>
+      <ul class="pg-coins" aria-label={pg.coinsTitle}>
+        {COINS.map((c) => <li>{c.label}<small>{c.network}</small></li>)}
+      </ul>
+    </section>
+  </Fragment>
+</PageContent>
+
+<script>
+  /* the Donate buttons of this page open the same box as the one in the header */
+  document.querySelectorAll<HTMLElement>('[data-open-donate]').forEach((b) =>
+    b.addEventListener('click', () => {
+      scrollTo({ top: 0, behavior: 'instant' as ScrollBehavior });
+      requestAnimationFrame(() => document.querySelector<HTMLElement>('[data-donate-open]')?.click());
+    }),
+  );
+</script>

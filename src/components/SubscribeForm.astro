@@ -1,0 +1,56 @@
+---
+/*
+ * The subscribe form: an email address, the language of the weekly PDF and a tick for the consent. It is used in the Subscribe box of the header and on
+ * the Subscribe page; src/scripts/subscribe.ts finds every [data-sub-root] and sends the form to api/subscribe.php.
+ */
+import { localizedPath, type Locale, t } from '../lib/i18n';
+
+interface Props {
+  locale: Locale;
+  /** the class of the button (the box and the page each have their own look) */
+  buttonClass: string;
+}
+
+const { locale, buttonClass } = Astro.props;
+const s = t(locale).subscribe;
+const consentParts = s.consent.split('{privacy}');
+/* the language of the weekly PDF: each language is written in its own words; the page's language is the first choice */
+const pdfLangs = [
+  { code: 'en', name: 'English' },
+  { code: 'fa', name: 'فارسی' },
+  { code: 'ar', name: 'العربية' },
+];
+const strings = JSON.stringify({ invalid: s.invalid, needConsent: s.needConsent, needLang: s.needLang, already: s.already, pendingWait: s.pendingWait, sending: s.sending, success: s.success, error: s.error });
+---
+
+<div class="sub-root" data-sub-root>
+  <form class="sub-form" data-sub-form novalidate>
+    <div class="sub-form__fields" data-sub-fields>
+      <label class="sub-form__field">
+        <span>{s.email}</span>
+        <input type="email" name="email" autocomplete="email" inputmode="email" dir="ltr" placeholder={s.placeholder} maxlength="254" required data-sub-email />
+      </label>
+      <fieldset class="sub-form__lang">
+        <legend>{s.pdfLang}</legend>
+        <div class="sub-form__langs">
+          {
+            pdfLangs.map((l) => (
+              <label class="sub-form__lang-opt">
+                <input type="checkbox" name="pdfLang" value={l.code} checked={l.code === locale} data-sub-lang />
+                <span lang={l.code}>{l.name}</span>
+              </label>
+            ))
+          }
+        </div>
+      </fieldset>
+      <input type="text" name="website" class="sub-form__trap" tabindex="-1" autocomplete="off" aria-hidden="true" data-sub-trap />
+      <label class="sub-form__consent">
+        <input type="checkbox" name="consent" data-sub-consent />
+        <span>{consentParts[0]}<a href={localizedPath(locale, 'privacy')}>{s.privacy}</a>{consentParts[1]}</span>
+      </label>
+      <button type="submit" class={buttonClass} data-sub-submit>{s.submit}</button>
+    </div>
+    <p class="sub-form__msg" data-sub-msg role="status" aria-live="polite"></p>
+  </form>
+  <script type="application/json" data-sub-strings set:html={strings} />
+</div>

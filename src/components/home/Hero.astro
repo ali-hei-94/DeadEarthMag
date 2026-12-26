@@ -1,0 +1,201 @@
+---
+import { fill, t, type Locale } from '../../lib/i18n';
+import { site } from '../../lib/site';
+import { coverSizes, getHeroManifest, MOBILE_QUERY, srcset } from '../../lib/hero';
+import '../../styles/hero.css';
+import '../../styles/gate.css';
+
+interface Props {
+  locale: Locale;
+  /** id of the element right after the hero (skip-link target). */
+  nextId?: string;
+}
+
+const { locale } = Astro.props;
+const dict = t(locale);
+const manifest = getHeroManifest();
+// six scenes: the map views of the two cities are scenes of their own (with their own clouds)
+const order = [
+  { variant: 'scene-1', key: 'scene1' },
+  { variant: 'scene-2a', key: 'mapDirty' },
+  { variant: 'scene-2', key: 'scene2' },
+  { variant: 'scene-3', key: 'scene3' },
+  { variant: 'scene-3a', key: 'mapGreen' },
+  { variant: 'scene-4', key: 'scene4' },
+] as const;
+const total = order.length;
+const two = new Intl.NumberFormat(locale, { minimumIntegerDigits: 2, useGrouping: false });
+
+/* A 40 px copy of the first picture, inlined, so the page is never black while the real picture downloads. */
+let tiny = '';
+try {
+  const [{ default: sharp }, { readFile }, { join }] = await Promise.all([import('sharp'), import('node:fs/promises'), import('node:path')]);
+  const smallest = [...manifest.variants[manifest.scenes[0].desktop].images.webp].sort((a, b) => a.w - b.w)[0];
+  const file = join(process.cwd(), 'public', smallest.url.split('?')[0]);
+  const buf = await sharp(await readFile(file)).resize({ width: 240 }).webp({ quality: 45 }).toBuffer();
+  tiny = `data:image/webp;base64,${buf.toString('base64')}`;
+} catch {
+  tiny = '';
+}
+
+const scenes = order.map((o, i) => {
+  const desktop = manifest.variants[o.variant];
+  const mobile = manifest.scenes.find((m) => m.desktop === o.variant)?.mobile ? manifest.variants[manifest.scenes.find((m) => m.desktop === o.variant)!.mobile!] : null;
+  const key = o.key;
+  const id = i + 1;
+  return {
+    id,
+    desktop,
+    mobile,
+    fallback: desktop.images.webp[desktop.images.webp.length - 1],
+    copy: dict.hero[key],
+    alt: dict.hero.alt[key],
+    count: fill(dict.hero.sceneCount, { n: two.format(id), total: two.format(total) }),
+  };
+});
+
+/* The client only needs URLs and geometry; keep the inline JSON small. */
+const clientManifest = JSON.stringify({
+  scenes: manifest.scenes,
+  clips: manifest.clips,
+  maps: manifest.maps,
+  variants: Object.fromEntries(
+    Object.entries(manifest.variants).map(([key, v]) => [
+      key,
+      {
+        width: v.width,
+        height: v.height,
+        aspect: v.aspect,
+        images: v.images,
+        aux: v.aux,
+        depth: v.depth,
+        geometry: v.geometry,
+        align: 'align' in v ? v.align : undefined,
+      },
+    ]),
+  ),
+});
+---
+
+<section class="hero" data-hero aria-label={dict.hero.label} data-loading-text={dict.hero.loadingScene}>
+  <h1 class="visually-hidden">{site.fullName}</h1>
+
+  <div class="hero__track">
+    <div class="hero__stage">
+      {
+        scenes.map((scene, i) => (
+          <div class="hero__scene" data-scene={scene.id}>
+            {i === 0 && tiny && <img class="hero__tiny" src={tiny} alt="" aria-hidden="true" width="240" height="135" />}
+            <picture class="hero__media">
+              {scene.mobile && (
+                <>
+                  <source
+                    type="image/avif"
+                    media={MOBILE_QUERY}
+                    srcset={srcset(scene.mobile.images.avif)}
+                    sizes={coverSizes(scene.mobile.aspect)}
+                  />
+                  <source
+                    type="image/webp"
+                    media={MOBILE_QUERY}
+                    srcset={srcset(scene.mobile.images.webp)}
+                    sizes={coverSizes(scene.mobile.aspect)}
+                  />
+                </>
+              )}
+              <source type="image/avif" srcset={srcset(scene.desktop.images.avif)} sizes={coverSizes(scene.desktop.aspect)} />
+              <source type="image/webp" srcset={srcset(scene.desktop.images.webp)} sizes={coverSizes(scene.desktop.aspect)} />
+              <img
+                src={scene.fallback.url}
+                alt={scene.alt}
+                width={scene.desktop.width}
+                height={scene.desktop.height}
+                loading={i === 0 ? 'eager' : 'lazy'}
+                fetchpriority={i === 0 ? 'high' : 'low'}
+                decoding={i === 0 ? 'sync' : 'async'}
+              />
+            </picture>
+            <div class="hero__caption">
+              <p class="hero__count">{scene.count}</p>
+              <div class="hero__copy">
+                <h2 class="hero__headline">{scene.copy.headline}</h2>
+                <i class="hero__rule" aria-hidden="true"></i>
+                <p class="hero__subline">{scene.copy.subline}</p>
+              </div>
+            </div>
+          </div>
+        ))
+      }
+      <button class="hero__sound" type="button" aria-pressed="false" aria-label={dict.hero.sound} hidden>
+        <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false">
+          <path d="M4 9.5v5h3.6L12.5 19V5L7.6 9.5H4z"></path>
+          <path class="hero__sound-wave" d="M16 9a4.2 4.2 0 0 1 0 6"></path>
+          <path class="hero__sound-wave" d="M18.6 6.4a8 8 0 0 1 0 11.2"></path>
+          <path class="hero__sound-off" d="M16.5 9.5l5 5m0-5l-5 5"></path>
+        </svg>
+        <span class="hero__sound-hint" aria-hidden="true">{dict.hero.soundHint}</span>
+      </button>
+      <canvas class="hero__canvas" aria-hidden="true"></canvas>
+      <div class="hero__shade" aria-hidden="true"></div>
+      <div class="hero__hop" aria-hidden="true">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" focusable="false">
+          <path d="M6 9.5l6 6 6-6"></path>
+        </svg>
+      </div>
+    </div>
+  </div>
+  <script type="application/json" data-hero-manifest set:html={clientManifest} />
+</section>
+
+<section class="hero-gate" data-gate tabindex="-1" aria-labelledby="hero-gate-title">
+  <div class="hero-gate__box">
+    <p class="hero-gate__eyebrow" aria-hidden="true">{dict.hero.label}</p>
+    <h2 id="hero-gate-title" class="hero-gate__title">{dict.hero.gate.title}</h2>
+    <div class="hero-gate__choices">
+      <button class="hero-gate__choice" type="button" data-gate-choice="story" style="--i:1">
+        <i class="hero-gate__ring" aria-hidden="true"></i>
+        <span class="hero-gate__num" aria-hidden="true">{two.format(1)}</span>
+        <span class="hero-gate__text">
+          <span class="hero-gate__name">{dict.hero.gate.story}</span>
+          <span class="hero-gate__note">{dict.hero.gate.storyNote}</span>
+        </span>
+        <span class="hero-gate__go" aria-hidden="true"><svg viewBox="0 0 24 12" width="16" height="8" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M1 6h21M17 1l5 5-5 5"></path></svg></span>
+      </button>
+      <button class="hero-gate__choice" type="button" data-gate-choice="news" style="--i:2">
+        <i class="hero-gate__ring" aria-hidden="true"></i>
+        <span class="hero-gate__num" aria-hidden="true">{two.format(2)}</span>
+        <span class="hero-gate__text">
+          <span class="hero-gate__name">{dict.hero.gate.news}</span>
+          <span class="hero-gate__note">{dict.hero.gate.newsNote}</span>
+        </span>
+        <span class="hero-gate__go" aria-hidden="true"><svg viewBox="0 0 24 12" width="16" height="8" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M1 6h21M17 1l5 5-5 5"></path></svg></span>
+      </button>
+    </div>
+  </div>
+</section>
+
+{/* Decides before the first paint whether the choice shows: not when the visitor comes back with the back button, follows a link to a place on the page, or the address has ?nogate.
+    The header is measured here so the choice starts exactly under it. If the script that runs the choice never loads, the screen goes away by itself after 8 seconds. */}
+<script is:inline>
+  (function () {
+    try {
+      var d = document.documentElement;
+      var nav = performance.getEntriesByType && performance.getEntriesByType('navigation')[0];
+      if (!d.classList.contains('js') || (nav && nav.type === 'back_forward') || location.hash || /[?&]nogate\b/.test(location.search)) return;
+      var bar = document.querySelector('.site-header__inner') || document.querySelector('.site-header');
+      var gate = document.querySelector('[data-gate]');
+      if (bar && gate) gate.style.setProperty('--gate-top', Math.round(bar.getBoundingClientRect().bottom) + 'px');
+      d.classList.add('de-gate');
+      setTimeout(function () {
+        if (!window.__gateReady) d.classList.remove('de-gate');
+      }, 8000);
+    } catch (e) {}
+  })();
+</script>
+
+<script>
+  import { initHero } from '../../scripts/hero/main';
+  import { initGate } from '../../scripts/hero/gate';
+  initHero();
+  initGate();
+</script>

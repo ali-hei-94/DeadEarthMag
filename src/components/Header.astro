@@ -1,0 +1,526 @@
+---
+import LanguageSwitcher from './LanguageSwitcher.astro';
+import SubscribeForm from './SubscribeForm.astro';
+import { localizedPath, type Locale, t } from '../lib/i18n';
+import { site } from '../lib/site';
+import { socialIconsFor } from '../lib/social-icons';
+import '../styles/header.css';
+import donate from '../../config/donate.json';
+import { COINS } from '../lib/donate';
+
+interface Props {
+  locale: Locale;
+  currentPath: string;
+  /** kept for older callers; the header always floats over the page now */
+  overlay?: boolean;
+}
+
+const { locale, currentPath } = Astro.props;
+const dict = t(locale);
+const two = new Intl.NumberFormat(locale, { minimumIntegerDigits: 2, useGrouping: false });
+
+const navItems = [
+  { key: 'intelligence' as const, href: localizedPath(locale, 'intelligence') },
+  { key: 'decentralized' as const, href: localizedPath(locale, 'decentralized') },
+  { key: 'sustainability' as const, href: localizedPath(locale, 'sustainability') },
+  { key: 'cosmos' as const, href: localizedPath(locale, 'cosmos') },
+  { key: 'robotics' as const, href: localizedPath(locale, 'robotics') },
+  { key: 'blog' as const, href: localizedPath(locale, 'blog') },
+];
+
+/* Facts: below the numbered topics, after a thin line, and without a number */
+const factsHref = localizedPath(locale, 'facts');
+
+/* the pages of the footer that matter most, in the foot of the menu (between the social networks and the email) */
+const menuLinks = [
+  { label: dict.footer.about, href: localizedPath(locale, 'about') },
+  { label: dict.footer.donation, href: localizedPath(locale, 'about/donation') },
+  { label: dict.footer.faq, href: localizedPath(locale, 'faq') },
+  { label: dict.footer.contact, href: localizedPath(locale, 'contact') },
+];
+
+/* a coin is offered only when its network has an address in config/donate.json */
+const addresses = donate.addresses as Record<string, string>;
+const coins = COINS.filter((c) => (addresses[c.chain] ?? '').trim()).map((c) => ({ ...c, address: addresses[c.chain].trim() }));
+const donateData = JSON.stringify({ coins, strings: dict.donate });
+
+function isCurrent(href: string): boolean {
+  return currentPath === href || currentPath.startsWith(href);
+}
+---
+
+<header class="site-header" data-site-header>
+  <div class="site-header__inner">
+    <a class="site-logo" href={localizedPath(locale)} aria-label={site.fullName}>
+      <span class="site-logo__mark" aria-hidden="true"></span>
+      <span class="site-logo__word" aria-hidden="true">
+        <span class="site-logo__name">DEADEARTH</span>
+        <span class="site-logo__tag">MAGAZINE</span>
+      </span>
+    </a>
+
+    <div class="site-header__actions">
+      <button type="button" class="site-header__icon" data-search-open aria-expanded="false" aria-controls="site-search" aria-label={dict.nav.search}>
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+          <circle cx="11" cy="11" r="7" stroke="currentColor" stroke-width="1.6"></circle>
+          <path d="M20 20l-3.5-3.5" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"></path>
+        </svg>
+      </button>
+
+      <LanguageSwitcher locale={locale} currentPath={currentPath} />
+
+      <button type="button" class="site-header__donate" data-donate-open aria-expanded="false" aria-controls="site-donate">{dict.nav.donate}</button>
+
+      <button type="button" class="site-header__subscribe" data-subscribe-open aria-expanded="false" aria-controls="site-subscribe">{dict.nav.subscribe}</button>
+
+      <button
+        type="button"
+        class="site-header__icon site-header__menu"
+        data-menu-toggle
+        aria-expanded="false"
+        aria-controls="site-menu"
+        aria-label={dict.nav.openMenu}
+        data-label-open={dict.nav.openMenu}
+        data-label-close={dict.nav.closeMenu}
+      >
+        <span class="site-header__bars" aria-hidden="true"><i></i><i></i></span>
+      </button>
+    </div>
+  </div>
+
+  <div class="site-pop site-search" id="site-search" data-pop="search" hidden>
+    <div class="site-pop__box">
+      <form class="site-search__form" role="search" data-search-form>
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+          <circle cx="11" cy="11" r="7" stroke="currentColor" stroke-width="1.6"></circle>
+          <path d="M20 20l-3.5-3.5" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"></path>
+        </svg>
+        <input class="site-search__input" type="search" data-search-input placeholder={dict.nav.searchPlaceholder} aria-label={dict.nav.search} autocomplete="off" spellcheck="false" enterkeyhint="search" />
+        <button type="button" class="site-pop__close" data-pop-close aria-label={dict.nav.close}>
+          <svg width="14" height="14" viewBox="0 0 14 14" fill="none" aria-hidden="true"><path d="M2 2l10 10M12 2L2 12" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"></path></svg>
+        </button>
+      </form>
+      <p class="site-search__hint" data-search-hint>{dict.nav.searchHint}</p>
+      <ul class="site-search__results" data-search-results hidden></ul>
+      <p class="site-search__hint" data-search-empty hidden>{dict.nav.searchEmpty}</p>
+    </div>
+  </div>
+
+  <div class="site-pop site-donate" id="site-donate" data-pop="donate" hidden>
+    <div class="site-pop__box site-donate__box">
+      <button type="button" class="site-pop__close site-donate__close" data-pop-close aria-label={dict.nav.close}>
+        <svg width="14" height="14" viewBox="0 0 14 14" fill="none" aria-hidden="true"><path d="M2 2l10 10M12 2L2 12" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"></path></svg>
+      </button>
+      <h2 class="site-donate__title">{dict.home.donateHeading}</h2>
+      <p class="site-donate__text">{dict.home.donateBody}</p>
+      <div class="donate-pledge" role="note">
+        <svg class="donate-pledge__tree" viewBox="0 0 24 24" width="30" height="30" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M12 21v-6"></path><path d="M12 15c-3.6 0-6-2.3-6-5.2 0-1 .3-1.9.9-2.7C7 4.7 9.2 3 12 3s5 1.7 5.1 4.1c.6.8.9 1.700.9 2.700 0 2.900-2.400 5.200-6 5.200z"></path><path d="M9 21h6"></path></svg>
+        <span class="donate-pledge__big">{dict.donate.pledgeBig}</span>
+        <strong class="donate-pledge__text">{dict.donate.pledgeText}</strong>
+      </div>
+      {
+        coins.length ? (
+          <div class="donate" data-donate>
+            <script type="application/json" data-donate-data set:html={donateData} />
+            <section class="donate__step" data-step="coin">
+              <h3 class="donate__label">{dict.donate.coinStep}</h3>
+              <ul class="donate__coins">
+                {coins.map((c) => (
+                  <li>
+                    <button type="button" data-coin={c.id}>
+                      <b>{c.label}</b>
+                      <small>{c.network}</small>
+                    </button>
+                  </li>
+                ))}
+              </ul>
+            </section>
+            <section class="donate__step" data-step="amount" hidden>
+              <div class="donate__row">
+                <h3 class="donate__label" data-chosen></h3>
+                <button type="button" class="donate__link" data-go="coin">{dict.donate.change}</button>
+              </div>
+              <div class="donate__presets" data-presets>
+                {[5, 10, 25, 50, 100].map((n) => (
+                  <button type="button" data-usd={n}>${n}</button>
+                ))}
+              </div>
+              <div class="donate__units" role="group" data-units></div>
+              <label class="donate__field">
+                <span data-amount-label></span>
+                <input type="text" inputmode="decimal" autocomplete="off" dir="ltr" data-amount placeholder="0" />
+              </label>
+              <p class="donate__sum" data-sum aria-live="polite"></p>
+              <p class="donate__share" data-share hidden></p>
+              <p class="donate__hint" data-rate></p>
+              <button type="button" class="donate__go" data-go="pay" disabled>{dict.donate.continue}</button>
+            </section>
+            <section class="donate__step" data-step="pay" hidden>
+              <div class="donate__row">
+                <h3 class="donate__label">{dict.donate.scan}</h3>
+                <button type="button" class="donate__link" data-go="amount">{dict.donate.back}</button>
+              </div>
+              <div class="donate__qr" data-qr role="img" aria-label={dict.donate.scan}></div>
+              <p class="donate__pay" data-pay></p>
+              <p class="donate__share" data-share hidden></p>
+              <button type="button" class="donate__copy" data-copy-amount data-copied={dict.nav.copied}>{dict.donate.copyAmount}</button>
+              <p class="donate__hint" data-qr-note></p>
+              <label class="donate__switch" data-switch hidden>
+                <input type="checkbox" data-address-only />
+                <span>{dict.donate.useAddressOnly}</span>
+              </label>
+              <div class="donate__addr">
+                <small>{dict.donate.address}</small>
+                <code data-address></code>
+                <button type="button" class="donate__copy" data-copy-address data-copied={dict.nav.copied}>{dict.nav.copy}</button>
+              </div>
+              <p class="donate__warn" data-warn></p>
+              <p class="donate__thanks">{dict.donate.thanks}</p>
+            </section>
+          </div>
+        ) : (
+          <p class="site-donate__soon">{dict.nav.donateSoon}</p>
+        )
+      }
+      <p class="site-donate__note">{dict.donate.body}</p>
+    </div>
+  </div>
+
+  <div class="site-pop site-subscribe" id="site-subscribe" data-pop="subscribe" hidden>
+    <div class="site-pop__box site-donate__box">
+      <button type="button" class="site-pop__close site-donate__close" data-pop-close aria-label={dict.nav.close}>
+        <svg width="14" height="14" viewBox="0 0 14 14" fill="none" aria-hidden="true"><path d="M2 2l10 10M12 2L2 12" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"></path></svg>
+      </button>
+      <h2 class="site-donate__title">{dict.subscribe.heading}</h2>
+      <ul class="sub-points">
+        <li>
+          <b aria-hidden="true">1</b>
+          <div><strong>{dict.subscribe.free}</strong><span>{dict.subscribe.freeText}</span></div>
+        </li>
+        <li>
+          <b aria-hidden="true">2</b>
+          <div><strong>{dict.subscribe.weekly}</strong><span>{dict.subscribe.weeklyText}</span></div>
+        </li>
+      </ul>
+      <SubscribeForm locale={locale} buttonClass="donate__go" />
+      <a class="sub-more" href={localizedPath(locale, 'subscribe')}>{dict.subscribe.learnMore}</a>
+    </div>
+  </div>
+
+  <nav class="site-menu" id="site-menu" aria-label={dict.nav.menu} hidden>
+    <div class="site-menu__bg" aria-hidden="true"><i class="b1"></i><i class="b2"></i><i class="earth"></i></div>
+    <ul class="site-menu__list">
+      {
+        navItems.map((item, i) => (
+          <li style={`--i:${i}`}>
+            <a href={item.href} aria-current={isCurrent(item.href) ? 'page' : undefined}>
+              <span class="site-menu__n">{two.format(i + 1)}</span>
+              <span class="site-menu__t">{dict.nav[item.key]}</span>
+            </a>
+          </li>
+        ))
+      }
+      <li class="site-menu__sep" style={`--i:${navItems.length}`} role="presentation" aria-hidden="true"></li>
+      <li class="site-menu__plain" style={`--i:${navItems.length + 1}`}>
+        <a href={factsHref} aria-current={isCurrent(factsHref) ? 'page' : undefined}>
+          <span class="site-menu__n" aria-hidden="true"></span>
+          <span class="site-menu__t">{dict.nav.facts}</span>
+        </a>
+      </li>
+    </ul>
+    <div class="site-menu__foot">
+      <p class="site-menu__slogan">{dict.meta.slogan}</p>
+      <ul class="site-menu__social">
+        {
+          socialIconsFor(locale).map((item) => (
+            <li>
+              <a href={item.href} rel="noopener noreferrer" target="_blank" aria-label={item.key} title={item.key}>
+                <svg
+                  viewBox="0 0 24 24"
+                  width="24"
+                  height="24"
+                  fill="none"
+                  stroke="currentColor"
+                  stroke-width="1.5"
+                  stroke-linecap="round"
+                  stroke-linejoin="round"
+                  aria-hidden="true"
+                  focusable="false"
+                  set:html={item.icon}
+                />
+              </a>
+            </li>
+          ))
+        }
+      </ul>
+      <ul class="site-menu__links">
+        {menuLinks.map((l) => <li><a href={l.href} aria-current={currentPath === l.href ? 'page' : undefined}>{l.label}</a></li>)}
+      </ul>
+      <a href={`mailto:${site.email.contact}`}>{site.email.contact}</a>
+    </div>
+  </nav>
+</header>
+
+<script>
+  import { initDonate } from '../scripts/donate';
+  import { initSubscribe } from '../scripts/subscribe';
+
+  initDonate();
+  initSubscribe();
+
+  const header = document.querySelector<HTMLElement>('[data-site-header]');
+  const toggle = document.querySelector<HTMLButtonElement>('[data-menu-toggle]');
+  const menu = document.querySelector<HTMLElement>('#site-menu');
+
+  /* the Earth behind the menu is a small turning sphere; it loads the first time the menu opens */
+  type EarthHandle = { wake: () => void } | undefined;
+  let earth: EarthHandle;
+  let earthLoading = false;
+  const wakeEarth = () => {
+    if (earth) earth.wake();
+    else if (!earthLoading && menu) {
+      earthLoading = true;
+      const box = menu.querySelector<HTMLElement>('.site-menu__bg .earth');
+      if (box)
+        void import('../scripts/menu-earth').then((m) => {
+          earth = m.startMenuEarth(box, () => !!header?.classList.contains('is-menu-open'));
+        });
+    }
+  };
+
+  const setOpen = (open: boolean) => {
+    if (!header || !toggle || !menu) return;
+    header.classList.toggle('is-menu-open', open);
+    document.documentElement.classList.toggle('menu-open', open);
+    toggle.setAttribute('aria-expanded', String(open));
+    toggle.setAttribute('aria-label', (open ? toggle.dataset.labelClose : toggle.dataset.labelOpen) ?? '');
+    if (open) {
+      const r = toggle.getBoundingClientRect();
+      menu.style.setProperty("--ox", `${(r.left + r.width / 2).toFixed(0)}px`);
+      menu.style.setProperty("--oy", `${(r.top + r.height / 2).toFixed(0)}px`);
+      menu.hidden = false;
+      requestAnimationFrame(() => menu.classList.add('is-open'));
+      wakeEarth();
+      menu.querySelector<HTMLAnchorElement>('a')?.focus({ preventScroll: true });
+    } else {
+      menu.classList.remove('is-open');
+      setTimeout(() => {
+        if (!header.classList.contains('is-menu-open')) menu.hidden = true;
+      }, 800);
+    }
+  };
+
+  toggle?.addEventListener('click', () => setOpen(!header?.classList.contains('is-menu-open')));
+  menu?.addEventListener('click', (e) => {
+    if (e.target === menu || (e.target as HTMLElement).closest('a')) setOpen(false);
+  });
+  addEventListener('keydown', (e) => {
+    if (e.key === 'Escape' && header?.classList.contains('is-menu-open')) {
+      setOpen(false);
+      toggle?.focus();
+    }
+  });
+
+  /*
+   * The search and donate boxes under the header. One is open at a time; Escape, a click outside or the cross closes it.
+   * The search reads one small file, built with the site (search-index.json), the first time it is opened.
+   */
+  const pops = [...document.querySelectorAll<HTMLElement>('[data-pop]')];
+  const openers: Record<string, HTMLElement | null> = {
+    search: document.querySelector('[data-search-open]'),
+    donate: document.querySelector('[data-donate-open]'),
+    subscribe: document.querySelector('[data-subscribe-open]'),
+  };
+  const input = document.querySelector<HTMLInputElement>('[data-search-input]');
+  const closePops = (except?: string) => {
+    for (const p of pops) {
+      const name = p.dataset.pop!;
+      if (name === except) continue;
+      p.hidden = true;
+      openers[name]?.setAttribute('aria-expanded', 'false');
+    }
+  };
+  const togglePop = (name: string) => {
+    const p = pops.find((x) => x.dataset.pop === name);
+    if (!p) return;
+    const open = p.hidden;
+    closePops(open ? name : undefined);
+    if (open && header?.classList.contains('is-menu-open')) toggle?.click();
+    p.hidden = !open;
+    openers[name]?.setAttribute('aria-expanded', String(open));
+    if (open && name === 'subscribe') requestAnimationFrame(() => p.querySelector<HTMLInputElement>('[data-sub-email]')?.focus({ preventScroll: true }));
+    if (open && name === 'search') {
+      void loadIndex();
+      requestAnimationFrame(() => input?.focus());
+    }
+  };
+  openers.search?.addEventListener('click', (e) => {
+    e.stopPropagation();
+    togglePop('search');
+  });
+  openers.donate?.addEventListener('click', (e) => {
+    e.stopPropagation();
+    togglePop('donate');
+  });
+  openers.subscribe?.addEventListener('click', (e) => {
+    e.stopPropagation();
+    togglePop('subscribe');
+  });
+  pops.forEach((p) => p.querySelectorAll('[data-pop-close]').forEach((b) => b.addEventListener('click', () => { closePops(); openers[p.dataset.pop!]?.focus(); })));
+  addEventListener('click', (e) => {
+    const target = e.target as HTMLElement;
+    if (!target.closest('[data-pop], [data-search-open], [data-donate-open], [data-subscribe-open]')) closePops();
+  }, true);
+  addEventListener('keydown', (e) => {
+    if (e.key === 'Escape' && pops.some((p) => !p.hidden)) {
+      const open = pops.find((p) => !p.hidden)!;
+      closePops();
+      openers[open.dataset.pop!]?.focus();
+    }
+  });
+  /* "/" opens the search, as on most sites */
+  addEventListener('keydown', (e) => {
+    const t = e.target as HTMLElement;
+    if (e.key === '/' && !e.ctrlKey && !e.metaKey && !t.closest('input, textarea, select, [contenteditable="true"]')) {
+      e.preventDefault();
+      if (pops.find((p) => p.dataset.pop === 'search')?.hidden) togglePop('search');
+    }
+  });
+
+  document.querySelectorAll<HTMLButtonElement>('[data-copy]').forEach((b) =>
+    b.addEventListener('click', async () => {
+      const label = b.textContent;
+      try {
+        await navigator.clipboard.writeText(b.dataset.copy ?? '');
+        b.textContent = b.dataset.copied ?? 'OK';
+        setTimeout(() => (b.textContent = label), 1600);
+      } catch {
+        /* the address is on screen, it can be selected by hand */
+      }
+    }),
+  );
+
+  /* search */
+  interface Item { t: string; d: string; u: string; k: 'page' | 'topic'; x: string; n?: string }
+  let index: Item[] | null = null;
+  let loading: Promise<void> | null = null;
+  // lower case, without accents and Arabic marks, with the two letters Persian and Arabic write differently made the same
+  const norm = (s: string) =>
+    s
+      .toLowerCase()
+      .normalize('NFKD')
+      .replace(/[\u0300-\u036f\u064b-\u065f\u0670\u0640\u200c\u200d]/g, '')
+      .replace(/ي/g, 'ی')
+      .replace(/ك/g, 'ک')
+      .replace(/ى/g, 'ی');
+  const loadIndex = () => {
+    loading ??= fetch(`/${document.documentElement.lang || 'en'}/search-index.json`)
+      .then((r) => r.json() as Promise<Item[]>)
+      .then((items) => {
+        index = items.map((i) => ({ ...i, n: norm(i.t + ' ' + i.d), x: norm(i.x) }));
+      })
+      .catch(() => {
+        index = [];
+      });
+    return loading;
+  };
+  const list = document.querySelector<HTMLUListElement>('[data-search-results]');
+  const hint = document.querySelector<HTMLElement>('[data-search-hint]');
+  const empty = document.querySelector<HTMLElement>('[data-search-empty]');
+  let active = -1;
+  const show = (items: Item[]) => {
+    if (!list || !hint || !empty) return;
+    list.replaceChildren();
+    active = -1;
+    for (const i of items) {
+      const li = document.createElement('li');
+      const a = document.createElement('a');
+      a.href = i.u;
+      const title = document.createElement('b');
+      title.textContent = i.t;
+      a.append(title);
+      if (i.d) {
+        const d = document.createElement('span');
+        d.textContent = i.d.length > 120 ? i.d.slice(0, 117) + '…' : i.d;
+        a.append(d);
+      }
+      li.append(a);
+      list.append(li);
+    }
+    list.hidden = items.length === 0;
+  };
+  const run = async () => {
+    if (!input || !hint || !empty) return;
+    const q = norm(input.value).trim();
+    hint.hidden = q.length > 0;
+    if (!q) {
+      show([]);
+      empty.hidden = true;
+      return;
+    }
+    await loadIndex();
+    const words = q.split(/\s+/);
+    const hits = (index ?? [])
+      .map((i) => {
+        let score = 0;
+        for (const w of words) {
+          const inTitle = norm(i.t).includes(w);
+          const inHead = (i.n ?? '').includes(w);
+          const inBody = (i.x ?? '').includes(w);
+          if (!inTitle && !inHead && !inBody) return { i, score: -1 };
+          score += (inTitle ? 6 : 0) + (inHead ? 3 : 0) + (inBody ? 1 : 0);
+        }
+        if (norm(i.t).startsWith(q)) score += 4;
+        return { i, score };
+      })
+      .filter((h) => h.score > 0)
+      .sort((a, b) => b.score - a.score)
+      .slice(0, 8)
+      .map((h) => h.i);
+    show(hits);
+    empty.hidden = hits.length > 0;
+  };
+  input?.addEventListener('input', () => void run());
+  input?.addEventListener('keydown', (e) => {
+    const links = [...(list?.querySelectorAll<HTMLAnchorElement>('a') ?? [])];
+    if (e.key === 'ArrowDown' || e.key === 'ArrowUp') {
+      if (!links.length) return;
+      e.preventDefault();
+      active = (active + (e.key === 'ArrowDown' ? 1 : -1) + links.length) % links.length;
+      links.forEach((a, k) => a.toggleAttribute('data-active', k === active));
+      links[active].scrollIntoView({ block: 'nearest' });
+    } else if (e.key === 'Enter') {
+      e.preventDefault();
+      (links[active] ?? links[0])?.click();
+    }
+  });
+  document.querySelector('[data-search-form]')?.addEventListener('submit', (e) => e.preventDefault());
+
+  /* On inner pages the bar tucks away while reading and returns on the way up. */
+  if (header) {
+    let lastY = scrollY;
+    let queued = false;
+    const update = () => {
+      queued = false;
+      const y = scrollY;
+      const hero = document.querySelector('[data-hero]');
+      const inHero = hero ? hero.getBoundingClientRect().bottom > innerHeight * 0.5 : false;
+      const down = y > lastY + 4;
+      const up = y < lastY - 4;
+      if (inHero || y < 80 || up) header.classList.remove('is-tucked');
+      else if (down && !header.classList.contains('is-menu-open')) header.classList.add('is-tucked');
+      if (down || up) lastY = y;
+    };
+    addEventListener(
+      'scroll',
+      () => {
+        if (!queued) {
+          queued = true;
+          requestAnimationFrame(update);
+        }
+      },
+      { passive: true },
+    );
+    update();
+  }
+</script>

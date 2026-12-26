@@ -1,0 +1,15 @@
+---
+import PageContent from '../../../components/PageContent.astro';
+import { getLocale, isLocale, locales } from '../../../lib/i18n';
+
+export function getStaticPaths() {
+  return locales.map((lang) => ({ params: { lang } }));
+}
+
+const locale = getLocale(Astro.params.lang);
+if (!isLocale(Astro.params.lang ?? '')) {
+  return Astro.redirect('/en/');
+}
+---
+
+<PageContent locale={locale} slug="terms" kind="legal" />

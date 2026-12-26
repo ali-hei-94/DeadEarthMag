@@ -1,0 +1,24 @@
+---
+import FeedPage from '../../../components/FeedPage.astro';
+import { getLocale, isLocale, locales, t, type Locale } from '../../../lib/i18n';
+
+export function getStaticPaths() {
+  return locales.map((lang) => ({ params: { lang } }));
+}
+
+const locale = getLocale(Astro.params.lang);
+if (!isLocale(Astro.params.lang ?? '')) {
+  return Astro.redirect('/en/');
+}
+
+const dict = t(locale as Locale);
+---
+
+<FeedPage
+  locale={locale as Locale}
+  slug="blog"
+  title={`${dict.blog.title} — ${dict.meta.siteName}`}
+  heading={dict.blog.title}
+  lead={dict.blog.intro}
+  empty={dict.blog.empty}
+/>

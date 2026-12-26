@@ -1,0 +1,68 @@
+---
+import { fill, localizedPath, type Locale, t } from '../lib/i18n';
+import { socialIconsFor } from '../lib/social-icons';
+import '../styles/footer.css';
+
+interface Props {
+  locale: Locale;
+  currentPath: string;
+}
+
+const { locale } = Astro.props;
+const dict = t(locale);
+const year = new Date().getUTCFullYear();
+
+const legal = [
+  { key: 'about' as const, href: localizedPath(locale, 'about') },
+  { key: 'donation' as const, href: localizedPath(locale, 'about/donation') },
+  { key: 'contact' as const, href: localizedPath(locale, 'contact') },
+  { key: 'faq' as const, href: localizedPath(locale, 'faq') },
+  { key: 'subscribe' as const, href: localizedPath(locale, 'subscribe') },
+  { key: 'privacy' as const, href: localizedPath(locale, 'privacy') },
+  { key: 'cookies' as const, href: localizedPath(locale, 'cookies') },
+  { key: 'disclaimer' as const, href: localizedPath(locale, 'disclaimer') },
+  { key: 'terms' as const, href: localizedPath(locale, 'terms') },
+  { key: 'rss' as const, href: `/${locale}/feed.xml` }, // last; a file, so no trailing slash (localizedPath would add one)
+];
+
+const social = socialIconsFor(locale);
+---
+
+<footer class="site-footer">
+  <div class="site-footer__inner">
+    <ul class="site-footer__icons">
+      {
+        social.map((item) => (
+          <li>
+            <a href={item.href} rel="noopener noreferrer" target="_blank" aria-label={item.key} title={item.key}>
+              <svg
+                viewBox="0 0 24 24"
+                width="24"
+                height="24"
+                fill="none"
+                stroke="currentColor"
+                stroke-width="1.5"
+                stroke-linecap="round"
+                stroke-linejoin="round"
+                aria-hidden="true"
+                focusable="false"
+                set:html={item.icon}
+              />
+            </a>
+          </li>
+        ))
+      }
+    </ul>
+    <ul class="site-footer__links">
+      {
+        legal.map((item) => (
+          <li>
+            <a href={item.href}>{dict.footer[item.key]}</a>
+          </li>
+        ))
+      }
+    </ul>
+    <p class="site-footer__slogan">{dict.meta.slogan}</p>
+    <p class="site-footer__copy">{fill(dict.footer.copyright, { year })}</p>
+  </div>
+</footer>

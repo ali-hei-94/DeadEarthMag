@@ -1,0 +1,77 @@
+:root {
+  /* Brand palette — exact */
+  --c-teal: #43766c;
+  --c-cream: #f8fae5;
+  --c-sand: #b19470;
+  --c-earth: #76453b;
+
+  /*
+   * The four colours and what each is for (from the brand sheet):
+   *   teal  = back style 1  (the page)
+   *   sand  = back style 2  (second surfaces, lines, accents)
+   *   cream = logo and type
+   *   earth = hover, the colour the font changes to
+   * Everything below is only these four mixed with each other (or with the black of space).
+   */
+  /* the page behind everything is black (every page draws its own teal and sand glows on it); also what shows under a phone's navigation bar */
+  --c-bg: #000;
+  --c-bg-elevated: color-mix(in srgb, var(--c-teal) 88%, #000);
+  --c-bg-soft: color-mix(in srgb, var(--c-teal) 92%, var(--c-cream));
+  --c-surface: color-mix(in srgb, var(--c-teal) 80%, #000);
+  --c-border: color-mix(in srgb, var(--c-cream) 26%, transparent);
+  --c-border-strong: color-mix(in srgb, var(--c-cream) 48%, transparent);
+
+  --c-text: var(--c-cream);
+  --c-text-muted: color-mix(in srgb, var(--c-cream) 84%, var(--c-teal));
+  --c-text-dim: color-mix(in srgb, var(--c-cream) 68%, var(--c-teal));
+  --c-link: var(--c-cream);
+  --c-link-hover: var(--c-earth);
+  /* Every hover on the site uses the fourth colour of the palette (earth): text links change their colour to it. */
+  --c-hover: var(--c-earth);
+  --c-focus: var(--c-sand);
+  --c-danger: var(--c-earth);
+  --c-accent: var(--c-sand);
+
+  --font-en: 'Liberation Serif', Georgia, 'Times New Roman', serif;
+  --font-fa: 'Estedad', 'Liberation Sans', system-ui, sans-serif;
+  --font-ar: 'Noto Kufi Arabic', 'Liberation Sans', system-ui, sans-serif;
+  --font-serif: 'Liberation Serif', Georgia, serif;
+  --font-body: var(--font-en);
+
+  --space-1: 0.25rem;
+  --space-2: 0.5rem;
+  --space-3: 0.75rem;
+  --space-4: 1rem;
+  --space-5: 1.5rem;
+  --space-6: 2rem;
+  --space-7: 3rem;
+  --space-8: 4rem;
+  --space-9: 6rem;
+
+  --radius-sm: 0.2rem;
+  --radius-box: 0.3rem; /* every button and box: language list, buttons, fields, cards. The same corner everywhere. */
+  --radius-md: 0.5rem;
+  --radius-lg: 0.75rem;
+
+  --shadow-soft: 0 8px 32px color-mix(in srgb, #000 35%, transparent);
+
+  --header-h: 4rem;
+  --content-max: 72rem;
+  --prose-max: 42rem;
+
+  --ease-out: cubic-bezier(0.22, 1, 0.36, 1);
+  --transition-fast: 160ms var(--ease-out);
+  --transition: 240ms var(--ease-out);
+
+  --z-header: 40;
+  --z-overlay: 50;
+  --z-modal: 60;
+}
+
+html[lang='fa'] {
+  --font-body: var(--font-fa);
+}
+
+html[lang='ar'] {
+  --font-body: var(--font-ar);
+}

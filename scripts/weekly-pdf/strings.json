@@ -1,0 +1,203 @@
+{
+  "en": {
+    "edition": "Weekly Edition",
+    "coverTitle": "This Week on Earth",
+    "coverSub": "Five tech stories and one Saturday piece. What happened, and what it could cost the Earth.",
+    "days": [
+      "Monday",
+      "Tuesday",
+      "Wednesday",
+      "Thursday",
+      "Friday"
+    ],
+    "blogDay": "Saturday",
+    "blogName": "Blog",
+    "cats": {
+      "intelligence": "Intelligence",
+      "decentralized": "Decentralized",
+      "sustainability": "Sustainability",
+      "cosmos": "Cosmos",
+      "robotics": "Robotics"
+    },
+    "labelNames": {
+      "certain": "Certain",
+      "probable": "Probable",
+      "estimate": "Our estimate"
+    },
+    "labelDefs": {
+      "certain": "We have a number and a source.",
+      "probable": "Someone else estimated it. We say who.",
+      "estimate": "We worked it out. It is not research."
+    },
+    "impactName": "Planet Impact Statement",
+    "fullStory": "Full story",
+    "labelsTitle": "How to read the labels",
+    "readTime": "{n} min read",
+    "by": "By DeadEarth Desk",
+    "blogKicker": "Saturday · Blog",
+    "invite": {
+      "kicker": "Your turn",
+      "title": "What is your idea?",
+      "text": "How would you slow this down, or balance it? Write to us. The best ideas become practical steps on Saturday."
+    },
+    "back": {
+      "title": "Read the full stories",
+      "text": "This is the short version. Each full story has its sources, its numbers and how we worked them out.",
+      "followTitle": "Follow us",
+      "writeTitle": "Send us your idea",
+      "qrCaption": "Scan to open the site"
+    },
+    "facts": {
+      "kicker": "Facts of the week",
+      "title": "Six facts about the Earth",
+      "lead": "One fact a day, Monday to Saturday. Each one has its source.",
+      "slots": { "top": "Up", "middle": "Ground", "bottom": "Down" },
+      "source": "Source"
+    },
+    "tally": {
+      "title": "This week's labels",
+      "of": "of {n} stories"
+    },
+    "ofWord": "of",
+    "sampleNotice": "SAMPLE · dummy text for design review · nothing here is real",
+    "slogan": [
+      "The Earth pays first.",
+      "We pay last."
+    ],
+    "tagline": "Tech news, and what it costs the Earth."
+  },
+  "fa": {
+    "edition": "شمارهٔ هفتگی",
+    "coverTitle": "این هفته روی زمین",
+    "coverSub": "پنج خبر تکنولوژی و یک نوشتهٔ شنبه. چه اتفاقی افتاد و چه هزینه‌ای برای زمین داره.",
+    "days": [
+      "دوشنبه",
+      "سه‌شنبه",
+      "چهارشنبه",
+      "پنجشنبه",
+      "جمعه"
+    ],
+    "blogDay": "شنبه",
+    "blogName": "بلاگ",
+    "cats": {
+      "intelligence": "هوش",
+      "decentralized": "غیرمتمرکز",
+      "sustainability": "پایداری",
+      "cosmos": "کیهان",
+      "robotics": "رباتیک"
+    },
+    "labelNames": {
+      "certain": "قطعی",
+      "probable": "محتمل",
+      "estimate": "برآورد خودمان"
+    },
+    "labelDefs": {
+      "certain": "عدد و منبعش رو داریم.",
+      "probable": "یه نفر دیگه برآورد کرده. می‌گیم کی.",
+      "estimate": "خودمون حساب کردیم. تحقیق نیست."
+    },
+    "impactName": "بیانیه‌ی اثر بر سیاره",
+    "fullStory": "خبر کامل",
+    "labelsTitle": "راهنمای برچسب‌ها",
+    "readTime": "{n} دقیقه مطالعه",
+    "by": "به قلم تحریریه DeadEarth",
+    "blogKicker": "شنبه · بلاگ",
+    "invite": {
+      "kicker": "نوبت شماست",
+      "title": "شما چه ایده‌ای دارید؟",
+      "text": "چطور می‌شه جلوی این آسیب‌ها رو گرفت یا جبرانشون کرد؟ برامون بنویسید. بهترین ایده‌ها شنبه تبدیل به قدم عملی می‌شن."
+    },
+    "back": {
+      "title": "خبرهای کامل رو توی سایت بخونید",
+      "text": "این نسخه‌ی کوتاهه. هر خبر کامل، منبع‌ها و حساب‌وکتاب عددهاش رو توی سایت داره.",
+      "followTitle": "ما رو دنبال کنید",
+      "writeTitle": "ایده‌تون رو بفرستید",
+      "qrCaption": "برای باز کردن سایت اسکن کنید"
+    },
+    "facts": {
+      "kicker": "واقعیت‌های هفته",
+      "title": "شش واقعیت دربارهٔ زمین",
+      "lead": "هر روز یک واقعیت، از دوشنبه تا شنبه. هرکدوم منبع خودش رو داره.",
+      "slots": { "top": "بالا", "middle": "روی زمین", "bottom": "زیر زمین" },
+      "source": "منبع"
+    },
+    "tally": {
+      "title": "برچسب‌های این هفته",
+      "of": "از {n} خبر"
+    },
+    "ofWord": "از",
+    "sampleNotice": "نمونه · متن آزمایشی برای بررسی طراحی · هیچ‌کدوم از مطالب واقعی نیست",
+    "slogan": [
+      "اول زمین بهاش رو می‌ده.",
+      "آخرش خودمون."
+    ],
+    "tagline": "خبرهای تکنولوژی، و اینکه به زمین چقدر خرج می‌ذاره."
+  },
+  "ar": {
+    "edition": "العدد الأسبوعي",
+    "coverTitle": "هذا الأسبوع على الأرض",
+    "coverSub": "خمسة أخبار تقنية ومقال السبت. ماذا حدث، وماذا قد يكلّف الأرض.",
+    "days": [
+      "الاثنين",
+      "الثلاثاء",
+      "الأربعاء",
+      "الخميس",
+      "الجمعة"
+    ],
+    "blogDay": "السبت",
+    "blogName": "المدونة",
+    "cats": {
+      "intelligence": "الذكاء",
+      "decentralized": "اللامركزي",
+      "sustainability": "الاستدامة",
+      "cosmos": "الكون",
+      "robotics": "الروبوتات"
+    },
+    "labelNames": {
+      "certain": "مؤكد",
+      "probable": "محتمل",
+      "estimate": "تقديرنا"
+    },
+    "labelDefs": {
+      "certain": "لدينا الرقم والمصدر.",
+      "probable": "جهة أخرى قدّرته، ونذكر من هي.",
+      "estimate": "حسبناه بأنفسنا. وليس بحثًا."
+    },
+    "impactName": "بيان الأثر على الكوكب",
+    "fullStory": "الخبر كاملًا",
+    "labelsTitle": "دليل العلامات",
+    "readTime": "{n} دقيقة قراءة",
+    "by": "بقلم هيئة تحرير DeadEarth",
+    "blogKicker": "السبت · المدونة",
+    "invite": {
+      "kicker": "دورك الآن",
+      "title": "ما فكرتك؟",
+      "text": "كيف يمكن أن نخفف هذا الضرر أو نوازنه؟ اكتب لنا. تتحول أفضل الأفكار يوم السبت إلى خطوات عملية."
+    },
+    "back": {
+      "title": "اقرأ الأخبار كاملة",
+      "text": "هذه هي النسخة المختصرة. في كل خبر كامل ستجد المصادر والأرقام وطريقة حسابنا لها.",
+      "followTitle": "تابعنا",
+      "writeTitle": "أرسل لنا فكرتك",
+      "qrCaption": "امسح الرمز لفتح الموقع"
+    },
+    "facts": {
+      "kicker": "حقائق الأسبوع",
+      "title": "ست حقائق عن الأرض",
+      "lead": "حقيقة واحدة كل يوم، من الاثنين إلى السبت. ولكل منها مصدرها.",
+      "slots": { "top": "فوق", "middle": "على الأرض", "bottom": "تحت الأرض" },
+      "source": "المصدر"
+    },
+    "tally": {
+      "title": "علامات هذا الأسبوع",
+      "of": "من {n} أخبار"
+    },
+    "ofWord": "من",
+    "sampleNotice": "نموذج · نص تجريبي لمراجعة التصميم · لا شيء هنا حقيقي",
+    "slogan": [
+      "تدفع الأرض أولاً،",
+      "ونحن في النهاية."
+    ],
+    "tagline": "أخبار التقنية، وما تكلّفه للأرض."
+  }
+}

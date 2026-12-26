@@ -1,0 +1,71 @@
+---
+/**
+ * The tall photographic panels: one open (bright, with its words), the others closed. They change by themselves every few
+ * seconds and when pointed at (src/scripts/panels.ts). Every panel is one link. Used on the home page (side by side on a wide
+ * screen) and under an article as "Read next" (`stack`: always stacked, one wide open band and closed rows, like on a phone).
+ * Styles: src/styles/latest.css and, for `stack`, src/styles/panels-stack.css.
+ */
+import type { PanelStory } from '../lib/panel-stories';
+import { t, type Locale } from '../lib/i18n';
+import '../styles/latest.css';
+import '../styles/panels-stack.css';
+
+interface Props {
+  stories: PanelStory[];
+  locale: Locale;
+  /** always stacked, also on a wide screen */
+  stack?: boolean;
+  /** a "Newest" mark on the first panel */
+  newest?: boolean;
+}
+
+const { stories, locale, stack = false, newest = false } = Astro.props;
+const l = t(locale).latest;
+---
+
+<div class:list={['panels', { 'panels--stack': stack }]} data-panels>
+  {
+    stories.map((s, i) => (
+      <a class:list={['panel', { 'is-active': i === 0 }]} href={s.href}>
+        <span class="panel__photo">
+          <img src={s.image} alt="" width="1600" height="900" loading="lazy" decoding="async" />
+        </span>
+        <i class="panel__bar" aria-hidden="true" />
+        <span class="panel__num" aria-hidden="true">{s.number}</span>
+        <span class="panel__side" aria-hidden="true">
+          {s.topic}
+        </span>
+        <span class="panel__body">
+          <span class="panel__tags">
+            {newest && i === 0 && (
+              <span class="panel__new">
+                <i aria-hidden="true" />
+                {l.newest}
+              </span>
+            )}
+            <span class="panel__topic">{s.topic}</span>
+            <time datetime={s.iso}>{s.date}</time>
+            {s.impact && (
+              <span class="panel__impact">
+                {l.impact}: {s.impact}
+              </span>
+            )}
+          </span>
+          <span class="panel__title">{s.title}</span>
+          {s.summary && <span class="panel__summary">{s.summary}</span>}
+          <span class="panel__cta">
+            <span>{s.cta}</span>
+            <svg class="panel__arrow" viewBox="0 0 24 12" width="26" height="13" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false">
+              <path d="M1 6h21M17 1l5 5-5 5" />
+            </svg>
+          </span>
+        </span>
+      </a>
+    ))
+  }
+</div>
+
+<script>
+  import { initPanels } from '../scripts/panels';
+  document.querySelectorAll<HTMLElement>('[data-panels]').forEach((root) => initPanels(root));
+</script>

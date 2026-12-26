@@ -1,0 +1,71 @@
+---
+/**
+ * The blocks of a topic page or of the blog page. Two looks (posts.css):
+ *   topic pages (daily news) and the blog (weekly review): the newest story as a split block (picture beside the words, on a
+ *     plain dark panel so the words are easy to read), then wide rows of two with the date as the first thing
+ *   "read next" row under an article (plain): cards of three in a row
+ * Each block is one link. The grid mirrors by itself in right-to-left languages.
+ */
+import type { Post } from '../lib/posts';
+import { t, type Locale } from '../lib/i18n';
+import '../styles/posts.css';
+
+interface Props {
+  posts: Post[];
+  locale: Locale;
+  /** the blog page: "Week of <date>" and rows instead of cards */
+  blog?: boolean;
+  /** no large first block: every block the same size (the "read next" row under an article) */
+  plain?: boolean;
+}
+
+const { posts, locale, blog = false, plain = false } = Astro.props;
+const dict = t(locale);
+const medium = new Intl.DateTimeFormat(locale, { dateStyle: 'medium', calendar: 'gregory', timeZone: 'UTC' });
+const day = new Intl.DateTimeFormat(locale, { day: 'numeric', calendar: 'gregory', timeZone: 'UTC' });
+const month = new Intl.DateTimeFormat(locale, { month: 'long', calendar: 'gregory', timeZone: 'UTC' });
+const year = new Intl.DateTimeFormat(locale, { year: 'numeric', calendar: 'gregory', timeZone: 'UTC', numberingSystem: undefined });
+const num = new Intl.NumberFormat(locale, { useGrouping: false });
+const minutes = (n: number) => dict.blog.readingTime.replace('{minutes}', num.format(n));
+/** split blocks and rows (the blog look) everywhere except the small "read next" cards */
+const rows = blog || !plain;
+---
+
+{
+  posts.length > 0 && (
+    <div class:list={['feed', rows ? 'feed--blog' : 'feed--news', { 'feed--plain': plain }]}>
+      {posts.map((p, i) => (
+        <a class:list={['post', { 'post--lead': i === 0 && !plain }]} href={p.href}>
+          <span class="post__media">
+            <img
+              src={p.image}
+              alt=""
+              width="1600"
+              height="1000"
+              loading={i < 3 ? 'eager' : 'lazy'}
+              decoding="async"
+              fetchpriority={i === 0 ? 'high' : 'auto'}
+            />
+          </span>
+          <span class="post__body">
+            {rows ? (
+              <span class="post__date">
+                {blog && <span class="post__week">{dict.blog.weekOf}</span>}
+                <span class="post__day">{day.format(p.publishAt)}</span>
+                <span class="post__month">{month.format(p.publishAt)} {year.format(p.publishAt)}</span>
+              </span>
+            ) : (
+              <time class="post__tag" datetime={p.publishAt.toISOString()}>{medium.format(p.publishAt)}</time>
+            )}
+            <span class="post__title">{p.title}</span>
+            {p.description && i === 0 && !plain && <span class="post__lead">{p.description}</span>}
+            <span class="post__meta">
+              <span>{minutes(p.minutes)}</span>
+              <span class="post__go" aria-hidden="true" />
+            </span>
+          </span>
+        </a>
+      ))}
+    </div>
+  )
+}

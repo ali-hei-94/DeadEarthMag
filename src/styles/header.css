@@ -1,0 +1,1895 @@
+/*
+ * The header has no box. It floats over the pictures, with a very soft shade behind it so the
+ * letters stay readable, and it tucks away while you read. The menu opens as a dark veil.
+ */
+
+.site-header {
+  position: fixed;
+  inset-block-start: 0;
+  inset-inline: 0;
+  z-index: var(--z-header);
+  color: var(--c-cream);
+  transition: transform 420ms var(--ease-out);
+}
+
+.site-header::before {
+  content: '';
+  position: absolute;
+  inset: 0 0 -1.6rem;
+  z-index: -1;
+  background: linear-gradient(to bottom, rgb(2 4 3 / 0.55), rgb(2 4 3 / 0));
+  pointer-events: none;
+}
+
+html:not(:has([data-hero])) .site-logo__tag {
+  color: var(--c-text-muted);
+}
+
+/* on the pages without a picture the band behind the header is black, melting into the page over a long, soft stretch
+   (the gradient has many steps so there is no visible edge, and what scrolls under it is blurred a little more the closer it is) */
+html:not(:has([data-hero])) .site-header::before {
+  inset: 0 0 -4.5rem;
+  background: linear-gradient(
+    to bottom,
+    #000 0,
+    rgb(0 0 0 / 0.96) 28%,
+    rgb(0 0 0 / 0.86) 42%,
+    rgb(0 0 0 / 0.66) 56%,
+    rgb(0 0 0 / 0.42) 70%,
+    rgb(0 0 0 / 0.2) 83%,
+    rgb(0 0 0 / 0.07) 93%,
+    rgb(0 0 0 / 0) 100%
+  );
+  -webkit-backdrop-filter: blur(10px);
+  backdrop-filter: blur(10px);
+  -webkit-mask-image: linear-gradient(to bottom, #000 40%, rgb(0 0 0 / 0.6) 70%, transparent 100%);
+  mask-image: linear-gradient(to bottom, #000 40%, rgb(0 0 0 / 0.6) 70%, transparent 100%);
+}
+
+.site-header.is-tucked {
+  transform: translateY(-110%);
+}
+
+.site-header__inner {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-4);
+  padding-inline: clamp(1.25rem, 3.2vw, 2.75rem);
+  min-height: var(--header-h);
+}
+
+.site-logo {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  gap: 0.85rem;
+  color: var(--c-cream);
+  text-decoration: none;
+  isolation: isolate;
+}
+
+
+.site-logo__mark {
+  display: block;
+  width: 2.35rem;
+  aspect-ratio: 2072 / 1753;
+  background: var(--c-cream);
+  -webkit-mask: url('/brand/logo-cream.svg') center / contain no-repeat;
+  mask: url('/brand/logo-cream.svg') center / contain no-repeat;
+  transition:
+    transform 520ms var(--ease-out),
+    background-color 380ms var(--ease-out);
+}
+
+.site-logo__word {
+  display: grid;
+  gap: 0.18rem;
+  padding-inline-start: 0.85rem;
+  border-inline-start: 1px solid color-mix(in srgb, var(--c-cream) 28%, transparent);
+  font-family: 'Liberation Serif', Georgia, serif;
+  line-height: 1;
+  transition: border-color 420ms var(--ease-out);
+}
+
+.site-logo__name {
+  font-size: 0.98rem;
+  font-weight: 700;
+  letter-spacing: 0.26em;
+  transition:
+    letter-spacing 520ms var(--ease-out),
+    color 380ms var(--ease-out);
+}
+
+.site-logo__tag {
+  color: color-mix(in srgb, var(--c-cream) 88%, transparent);
+  font-size: 0.58rem;
+  font-weight: 700;
+  letter-spacing: 0.5em;
+  transition:
+    letter-spacing 520ms var(--ease-out),
+    color 380ms var(--ease-out);
+}
+
+/* hover: the mark and the name change to the fourth colour */
+.site-logo:hover .site-logo__mark,
+.site-logo:focus-visible .site-logo__mark {
+  transform: scale(1.06);
+}
+
+.site-logo:hover .site-logo__word,
+.site-logo:focus-visible .site-logo__word {
+  border-color: var(--c-hover);
+}
+
+.site-logo:hover .site-logo__name,
+.site-logo:focus-visible .site-logo__name {
+  letter-spacing: 0.32em;
+}
+
+.site-logo:hover .site-logo__tag,
+.site-logo:focus-visible .site-logo__tag {
+  letter-spacing: 0.58em;
+}
+
+@media (max-width: 479px) {
+  .site-logo__word {
+    display: none;
+  }
+}
+
+.site-header__actions {
+  display: flex;
+  align-items: center;
+  gap: clamp(0.9rem, 2vw, 1.6rem);
+}
+
+.lang-switcher {
+  position: relative;
+}
+
+/*
+ * The language box is the Subscribe box without the moving light: the same line round it (faint, with its one
+ * bright stretch standing still), the same size and letters. Open, its list is the same box again.
+ */
+.lang-switcher__current {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35rem;
+  padding: 0.32rem 0.7rem;
+  border: 1px solid color-mix(in srgb, var(--c-cream) 42%, transparent);
+  border-radius: var(--radius-box);
+  background: transparent;
+  color: var(--c-cream);
+  font-size: 0.66rem;
+  font-weight: 700;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  transition:
+    color 360ms var(--ease-out),
+    border-color 360ms var(--ease-out);
+}
+
+/* the line round a box: faint all round, with one bright stretch; here it stands still */
+.site-pop__box::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  padding: 1px;
+  border-radius: inherit;
+  background: conic-gradient(
+    from 20deg,
+    rgb(248 250 229 / 0.2) 0deg,
+    rgb(248 250 229 / 0.2) 200deg,
+    var(--c-sand) 285deg,
+    var(--c-cream) 330deg,
+    rgb(248 250 229 / 0.2) 360deg
+  );
+  -webkit-mask:
+    linear-gradient(#000 0 0) content-box,
+    linear-gradient(#000 0 0);
+  -webkit-mask-composite: xor;
+  mask:
+    linear-gradient(#000 0 0) content-box exclude,
+    linear-gradient(#000 0 0);
+  pointer-events: none;
+  transition: opacity 360ms var(--ease-out);
+}
+
+.lang-switcher__current:hover,
+.lang-switcher__current:focus-visible,
+.lang-switcher__current[aria-expanded='true'] {
+  border-color: var(--c-hover);
+}
+
+.lang-switcher__current:hover svg,
+.lang-switcher__current:focus-visible svg {
+  color: var(--c-hover);
+}
+
+.lang-switcher__current svg {
+  transition: transform var(--transition-fast);
+}
+
+.lang-switcher__current[aria-expanded='true'] svg {
+  transform: rotate(180deg);
+}
+
+.lang-switcher__list {
+  position: absolute;
+  inset-inline-start: 50%;
+  top: calc(100% + 0.4rem);
+  translate: -50% 0;
+  display: grid;
+  gap: 0.1rem;
+  min-width: 100%;
+  margin: 0;
+  padding: 0.25rem;
+  list-style: none;
+  border: 1px solid color-mix(in srgb, var(--c-cream) 42%, transparent);
+  border-radius: var(--radius-box);
+  /* no background: only the line (the top of every scene is dark, so the letters read on their own) */
+  background: transparent;
+  text-shadow: 0 1px 8px rgb(0 0 0 / 0.7);
+}
+
+html[dir='rtl'] .lang-switcher__list {
+  translate: 50% 0;
+}
+
+.lang-switcher__list[hidden] {
+  display: none;
+}
+
+.lang-switcher__list a {
+  display: block;
+  padding: 0.35rem 0.7rem;
+  border-radius: var(--radius-sm);
+  color: var(--c-cream);
+  text-align: center;
+  text-decoration: none;
+  font-size: 0.66rem;
+  font-weight: 700;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  transition: color 280ms var(--ease-out);
+}
+
+.lang-switcher__list a:hover,
+.lang-switcher__list a:focus-visible {
+  color: var(--c-hover);
+}
+
+.site-header__icon {
+  display: inline-grid;
+  place-items: center;
+  width: 2.25rem;
+  height: 2.25rem;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  color: var(--c-cream);
+  opacity: 0.85;
+  transition:
+    opacity 320ms var(--ease-out),
+    color 320ms var(--ease-out);
+}
+
+.site-header__icon:hover,
+.site-header__icon:focus-visible {
+  color: var(--c-hover);
+  opacity: 1;
+}
+
+.site-header__subscribe {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  gap: 0;
+  padding: 0.55rem 1.15rem;
+  border-radius: var(--radius-box);
+  /* no background: a thin line with a light that circles it. On hover the line and the letters take the fourth colour. */
+  background: none;
+  color: var(--c-cream);
+  text-decoration: none;
+  font-size: 0.72rem;
+  font-weight: 700;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  overflow: hidden;
+  isolation: isolate;
+  box-shadow: inset 0 0 0 1px transparent;
+  transition:
+    color 360ms var(--ease-out),
+    box-shadow 360ms var(--ease-out),
+    transform 420ms var(--ease-out),
+    gap 420ms var(--ease-out);
+}
+
+/* the ring: faint all around, with a bright stretch that travels round it all the time */
+@property --sub-a {
+  syntax: '<angle>';
+  inherits: false;
+  initial-value: 0deg;
+}
+
+.site-header__subscribe::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  padding: 1px;
+  border-radius: inherit;
+  background: conic-gradient(
+    from var(--sub-a),
+    rgb(248 250 229 / 0.2) 0deg,
+    rgb(248 250 229 / 0.2) 200deg,
+    var(--c-sand) 285deg,
+    var(--c-cream) 330deg,
+    rgb(248 250 229 / 0.2) 360deg
+  );
+  -webkit-mask:
+    linear-gradient(#000 0 0) content-box,
+    linear-gradient(#000 0 0);
+  -webkit-mask-composite: xor;
+  mask:
+    linear-gradient(#000 0 0) content-box exclude,
+    linear-gradient(#000 0 0);
+  animation: subscribe-orbit 4.2s linear infinite;
+  transition: opacity 360ms var(--ease-out);
+}
+
+@keyframes subscribe-orbit {
+  to {
+    --sub-a: 360deg;
+  }
+}
+
+.site-header__subscribe::after {
+  content: '';
+  width: 0;
+  height: 0.7rem;
+  opacity: 0;
+  background: var(--c-hover);
+  -webkit-mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 12 12' fill='none' stroke='black' stroke-width='1.6' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M2 6h8M6.5 2.5L10 6l-3.5 3.5'/%3E%3C/svg%3E") center / contain no-repeat;
+  mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 12 12' fill='none' stroke='black' stroke-width='1.6' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M2 6h8M6.5 2.5L10 6l-3.5 3.5'/%3E%3C/svg%3E") center / contain no-repeat;
+  transition:
+    width 420ms var(--ease-out),
+    opacity 420ms var(--ease-out);
+}
+
+html[dir='rtl'] .site-header__subscribe::after {
+  transform: scaleX(-1);
+}
+
+html[lang='fa'] .site-header__donate,
+html[lang='ar'] .site-header__donate,
+html[lang='fa'] .lang-switcher__list a,
+html[lang='ar'] .lang-switcher__list a,
+html[lang='fa'] .site-header__subscribe,
+html[lang='ar'] .site-header__subscribe,
+html[lang='fa'] .lang-switcher__current,
+html[lang='ar'] .lang-switcher__current {
+  letter-spacing: 0;
+}
+
+/* Donate: the Subscribe button with the light circling the other way round, and the earth and sand colours in it */
+.site-header__donate {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  gap: 0;
+  padding: 0.55rem 1.15rem;
+  border: 0;
+  border-radius: var(--radius-box);
+  background: none;
+  color: var(--c-cream);
+  font: inherit;
+  font-size: 0.72rem;
+  font-weight: 700;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  cursor: pointer;
+  overflow: hidden;
+  isolation: isolate;
+  transition:
+    color 360ms var(--ease-out),
+    background-color 360ms var(--ease-out),
+    transform 420ms var(--ease-out),
+    gap 420ms var(--ease-out);
+}
+
+.site-header__donate::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  padding: 1px;
+  border-radius: inherit;
+  background: conic-gradient(
+    from var(--sub-a),
+    rgb(248 250 229 / 0.2) 0deg,
+    rgb(248 250 229 / 0.2) 200deg,
+    var(--c-earth) 285deg,
+    var(--c-sand) 330deg,
+    rgb(248 250 229 / 0.2) 360deg
+  );
+  -webkit-mask:
+    linear-gradient(#000 0 0) content-box,
+    linear-gradient(#000 0 0);
+  -webkit-mask-composite: xor;
+  mask:
+    linear-gradient(#000 0 0) content-box exclude,
+    linear-gradient(#000 0 0);
+  animation: subscribe-orbit 4.2s linear infinite reverse;
+  transition: opacity 360ms var(--ease-out);
+}
+
+.site-header__donate::after {
+  content: '';
+  width: 0;
+  height: 0.7rem;
+  opacity: 0;
+  background: var(--c-hover);
+  -webkit-mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 12 12' fill='none' stroke='black' stroke-width='1.6' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M2 6h8M6.5 2.5L10 6l-3.5 3.5'/%3E%3C/svg%3E") center / contain no-repeat;
+  mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 12 12' fill='none' stroke='black' stroke-width='1.6' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M2 6h8M6.5 2.5L10 6l-3.5 3.5'/%3E%3C/svg%3E") center / contain no-repeat;
+  transition:
+    width 420ms var(--ease-out),
+    opacity 420ms var(--ease-out);
+}
+
+html[dir='rtl'] .site-header__donate::after {
+  transform: scaleX(-1);
+}
+
+.site-header__donate:hover,
+.site-header__donate:focus-visible,
+.site-header__donate[aria-expanded='true'] {
+  gap: 0.5rem;
+  transform: translateY(-1px);
+  box-shadow: inset 0 0 0 1px var(--c-hover);
+}
+
+.site-header__donate:hover::before,
+.site-header__donate:focus-visible::before {
+  opacity: 0;
+}
+
+.site-header__donate:hover::after,
+.site-header__donate:focus-visible::after {
+  width: 0.8rem;
+  opacity: 1;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .site-header__donate::before {
+    animation: none;
+  }
+}
+
+.site-header__subscribe:hover,
+.site-header__subscribe:focus-visible {
+  gap: 0.5rem;
+  transform: translateY(-1px);
+  box-shadow: inset 0 0 0 1px var(--c-hover);
+}
+
+.site-header__subscribe:hover::before,
+.site-header__subscribe:focus-visible::before {
+  opacity: 0;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .site-header__subscribe::before {
+    animation: none;
+  }
+}
+
+.site-header__subscribe:hover::after,
+.site-header__subscribe:focus-visible::after {
+  width: 0.8rem;
+  opacity: 1;
+}
+
+.site-header__subscribe:active {
+  transform: translateY(0) scale(0.98);
+}
+
+/* two thin lines that cross into an X */
+.site-header__bars {
+  position: relative;
+  width: 1.35rem;
+  height: 0.7rem;
+}
+
+.site-header__bars i {
+  position: absolute;
+  inset-inline: 0;
+  height: 1.5px;
+  background: currentColor;
+  transition:
+    transform 320ms var(--ease-out),
+    top 320ms var(--ease-out);
+}
+
+.site-header__bars i:nth-child(1) {
+  top: 0;
+}
+
+.site-header__bars i:nth-child(2) {
+  top: calc(100% - 1.5px);
+}
+
+.is-menu-open .site-header__bars i:nth-child(1) {
+  top: 50%;
+  transform: translateY(-50%) rotate(45deg);
+}
+
+.is-menu-open .site-header__bars i:nth-child(2) {
+  top: 50%;
+  transform: translateY(-50%) rotate(-45deg);
+}
+
+/* ------------------------------------------------------------ menu */
+
+.site-menu {
+  --ox: calc(100% - 2.5rem);
+  --oy: 2.2rem;
+  position: fixed;
+  inset: 0;
+  z-index: -1;
+  display: grid;
+  grid-template-rows: 1fr auto;
+  padding: calc(var(--header-h) + 1rem) clamp(1.5rem, 8vw, 7rem) 2rem;
+  overflow: hidden;
+  background: #000;
+  clip-path: circle(0 at var(--ox) var(--oy));
+  transition: clip-path 760ms cubic-bezier(0.7, 0, 0.2, 1);
+}
+
+html[dir='rtl'] .site-menu {
+  --ox: 2.5rem;
+}
+
+.site-menu[hidden] {
+  display: none;
+}
+
+.site-menu.is-open {
+  clip-path: circle(150vmax at var(--ox) var(--oy));
+}
+
+.site-menu__bg {
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  pointer-events: none;
+}
+
+/* the back of the menu: black on the Earth's side (the right), melting into back style 1 (the teal) toward the bottom corner on the other side (the left) */
+.site-menu__bg::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background:
+    radial-gradient(80% 75% at 0% 100%, color-mix(in srgb, var(--c-teal) 62%, #000) 0%, transparent 72%),
+    linear-gradient(68deg, color-mix(in srgb, var(--c-teal) 46%, #000) 0%, color-mix(in srgb, var(--c-teal) 22%, #000) 26%, #020605 52%, #000 74%, #000 100%);
+}
+
+html[dir='rtl'] .site-menu__bg::before {
+  transform: scaleX(-1);
+}
+
+.site-menu__bg i {
+  position: absolute;
+  border-radius: 50%;
+}
+
+.site-menu__bg .b1 {
+  width: 70vmax;
+  height: 70vmax;
+  inset-inline-start: -25vmax;
+  bottom: -35vmax;
+  background: radial-gradient(closest-side, rgb(67 118 108 / 0.4), transparent);
+  animation: backdrop-teal 40s ease-in-out infinite alternate;
+}
+
+/* the top right (the Earth's side) stays black: no colour glow there */
+.site-menu__bg .b2 {
+  display: none;
+}
+
+.site-menu__bg .earth {
+  width: min(46vmax, 40rem);
+  aspect-ratio: 1;
+  inset-inline-end: -8vmax;
+  bottom: -8vmax;
+  background: url('/assets/hero/scene-4-1280.webp') 50.5% 50% / 196% auto no-repeat;
+  box-shadow: 0 0 4vmax rgb(255 170 100 / 0.14);
+  opacity: 0.55;
+  animation: backdrop-earth 120s ease-in-out infinite alternate;
+}
+
+/* the Earth with its lights (canvas) is brighter than the flat picture was, and brings its own glow */
+.site-menu__bg .earth.has-canvas {
+  opacity: 0.9;
+  box-shadow: none;
+}
+
+html[dir='rtl'] .site-menu__bg .earth {
+  transform: scaleX(-1);
+}
+
+/* once the turning sphere is ready it replaces the flat picture */
+.site-menu__bg .earth.has-canvas {
+  background: none;
+  animation: none;
+}
+
+.site-menu__earth-canvas {
+  display: block;
+  width: 100%;
+  height: 100%;
+  border-radius: 50%;
+}
+
+.site-menu__list {
+  align-self: center;
+  display: grid;
+  gap: clamp(0.1rem, 1vh, 0.6rem);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.site-menu__list li {
+  opacity: 0;
+  transform: translateY(26px);
+  transition:
+    opacity 600ms var(--ease-out),
+    transform 600ms var(--ease-out);
+}
+
+.site-menu.is-open .site-menu__list li {
+  opacity: 1;
+  transform: none;
+  transition-delay: calc(var(--i) * 60ms + 320ms);
+}
+
+.site-menu__list a {
+  position: relative;
+  display: inline-flex;
+  align-items: baseline;
+  gap: 1.1rem;
+  padding-block: 0.1rem;
+  color: var(--c-cream);
+  text-decoration: none;
+  transition:
+    opacity 360ms var(--ease-out),
+    transform 480ms var(--ease-out);
+}
+
+.site-menu__list:has(a:hover) a:not(:hover),
+.site-menu__list:has(a:focus-visible) a:not(:focus-visible) {
+  opacity: 0.28;
+}
+
+.site-menu__list a:hover,
+.site-menu__list a:focus-visible {
+  transform: translateX(0.9rem);
+}
+
+html[dir='rtl'] .site-menu__list a:hover,
+html[dir='rtl'] .site-menu__list a:focus-visible {
+  transform: translateX(-0.9rem);
+}
+
+.site-menu__list a::after {
+  content: '';
+  position: absolute;
+  inset-inline-start: 0;
+  bottom: -0.1rem;
+  width: 100%;
+  height: 1px;
+  background: linear-gradient(to right, var(--c-hover), transparent);
+  transform: scaleX(0);
+  transform-origin: left center;
+  transition: transform 560ms var(--ease-out);
+}
+
+html[dir='rtl'] .site-menu__list a::after {
+  background: linear-gradient(to left, var(--c-hover), transparent);
+  transform-origin: right center;
+}
+
+.site-menu__list a:hover::after,
+.site-menu__list a:focus-visible::after,
+.site-menu__list a[aria-current='page']::after {
+  transform: scaleX(1);
+}
+
+/* the thin line between the numbered topics and the Facts link */
+.site-menu__list li.site-menu__sep {
+  width: min(22rem, 70vw);
+  height: 1px;
+  margin-block: clamp(0.3rem, 1.2vh, 0.8rem);
+  background: color-mix(in srgb, var(--c-cream) 30%, transparent);
+}
+
+.site-menu__n {
+  min-width: 2rem;
+  color: color-mix(in srgb, var(--c-cream) 80%, transparent);
+  font-size: 0.74rem;
+  font-weight: 700;
+  letter-spacing: 0.2em;
+}
+
+/* Facts, under the thin line: a small link, so the foot of the menu (slogan, social networks, pages, email) stays on the screen */
+.site-menu__list li.site-menu__plain .site-menu__t {
+  font-size: clamp(1.25rem, 3vh, 1.9rem);
+  line-height: 1.3;
+  letter-spacing: 0;
+}
+
+.site-menu__t {
+  font-size: clamp(2.1rem, min(5.6vw + 0.5rem, 9.2vh, calc((100vh - 400px) / 6.9)), 4.8rem);
+  font-weight: 700;
+  line-height: 1.1;
+  letter-spacing: -0.02em;
+}
+
+html[lang='fa'] .site-menu__t,
+html[lang='ar'] .site-menu__t {
+  font-size: clamp(1.7rem, min(4.4vw + 0.4rem, 6.2vh), 3.7rem);
+  line-height: 1.3;
+  letter-spacing: 0;
+}
+
+.site-menu__foot {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.5rem 2rem;
+  padding-block-start: 1rem;
+  border-block-start: 1px solid color-mix(in srgb, var(--c-cream) 14%, transparent);
+  opacity: 0;
+  transition: opacity 600ms var(--ease-out) 700ms;
+}
+
+.site-menu.is-open .site-menu__foot {
+  opacity: 1;
+}
+
+/* the social networks: thin white line icons on nothing, the same as in the footer */
+.site-menu__social {
+  display: flex;
+  align-items: center;
+  gap: 0.35rem;
+  margin: 0;
+  /* the first glyph sits on the page's edge line (the icon boxes are wider than the glyphs) */
+  margin-inline-start: -0.55rem;
+  padding: 0;
+  list-style: none;
+}
+
+.site-menu__social a {
+  display: grid;
+  place-items: center;
+  width: 2.5rem;
+  height: 2.5rem;
+  color: var(--c-cream);
+  border-radius: var(--radius-box);
+  transition:
+    color 320ms var(--ease-out),
+    transform 320ms var(--ease-out);
+}
+
+.site-menu__social svg {
+  display: block;
+  width: 1.4rem;
+  height: 1.4rem;
+}
+
+.site-menu__social a:hover,
+.site-menu__social a:focus-visible {
+  color: var(--c-hover);
+  transform: translateY(-2px);
+}
+
+/* four pages of the footer, between the social icons and the email */
+.site-menu__links {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: center;
+  gap: 0.35rem 1.6rem;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.site-menu__links a {
+  color: color-mix(in srgb, var(--c-cream) 80%, transparent);
+  font-size: 0.74rem;
+  font-weight: 700;
+  letter-spacing: 0.16em;
+  text-decoration: none;
+  text-transform: uppercase;
+  transition: color 280ms var(--ease-out);
+}
+
+@media (max-width: 700px) {
+  .site-menu__links {
+    flex-basis: 100%;
+    justify-content: flex-start;
+  }
+}
+
+html[lang='fa'] .site-menu__links a,
+html[lang='ar'] .site-menu__links a {
+  letter-spacing: 0;
+  font-size: 0.9rem;
+}
+
+.site-menu__links a:hover,
+.site-menu__links a:focus-visible,
+.site-menu__links a[aria-current='page'] {
+  color: var(--c-hover);
+}
+
+.site-menu__foot > a {
+  color: color-mix(in srgb, var(--c-cream) 92%, transparent);
+  text-decoration: none;
+  font-size: 0.74rem;
+  font-weight: 700;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+  transition: color 280ms var(--ease-out);
+}
+
+html[lang='fa'] .site-menu__foot > a,
+html[lang='ar'] .site-menu__foot > a {
+  letter-spacing: 0;
+  font-size: 0.9rem;
+}
+
+html.menu-open {
+  overflow: hidden;
+}
+
+@media (max-width: 599px) {
+  .site-header__subscribe,
+  .site-header__donate {
+    padding: 0.4rem 0.7rem;
+    font-size: 0.64rem;
+    letter-spacing: 0.1em;
+  }
+
+  .lang-switcher__current {
+    padding: 0.28rem 0.55rem;
+  }
+
+  .site-header__actions {
+    gap: 0.5rem;
+  }
+
+  .site-header__icon {
+    width: 2rem;
+  }
+
+}
+
+@keyframes backdrop-teal {
+  from {
+    transform: translate3d(0, 0, 0) scale(1);
+  }
+  to {
+    transform: translate3d(28vmax, 14vmax, 0) scale(1.18);
+  }
+}
+
+@keyframes backdrop-sand {
+  from {
+    transform: translate3d(0, 0, 0) scale(1.1);
+  }
+  to {
+    transform: translate3d(-30vmax, -16vmax, 0) scale(0.9);
+  }
+}
+
+@keyframes backdrop-earth {
+  from {
+    background-position: 49% 50%;
+  }
+  to {
+    background-position: 52% 50%;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .site-menu__bg i {
+    animation: none;
+  }
+}
+
+/* the canvas holds the planet a little smaller than itself, so the planet can drift (see menu-earth.ts) */
+.site-menu__earth-canvas {
+  transform: scale(1.5);
+}
+
+/* ------------------------------------------------------------ search and donate boxes */
+
+.site-pop {
+  position: absolute;
+  top: calc(var(--header-h) - 0.1rem);
+  inset-inline-end: clamp(1.25rem, 3.2vw, 2.75rem);
+  z-index: 2;
+  width: min(27rem, calc(100vw - 2.5rem));
+}
+
+.site-pop[hidden] {
+  display: none;
+}
+
+/* the same box as the Subscribe and the language boxes: a line with one bright stretch, still */
+.site-pop__box {
+  position: relative;
+  isolation: isolate;
+  padding: 0.5rem;
+  border-radius: var(--radius-box);
+  background: rgb(5 11 10 / 0.9);
+  backdrop-filter: blur(16px);
+  -webkit-backdrop-filter: blur(16px);
+  color: var(--c-cream);
+  animation: pop-in 280ms var(--ease-out);
+}
+
+@keyframes pop-in {
+  from {
+    opacity: 0;
+    transform: translateY(-6px);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .site-pop__box {
+    animation: none;
+  }
+}
+
+.site-search__form {
+  display: flex;
+  align-items: center;
+  gap: 0.6rem;
+  padding: 0.35rem 0.5rem 0.35rem 0.75rem;
+}
+
+html[dir='rtl'] .site-search__form {
+  padding: 0.35rem 0.75rem 0.35rem 0.5rem;
+}
+
+.site-search__input {
+  flex: 1;
+  min-width: 0;
+  padding: 0.45rem 0;
+  border: 0;
+  background: transparent;
+  color: var(--c-cream);
+  font: inherit;
+  font-size: 1rem;
+}
+
+.site-search__input::placeholder {
+  color: color-mix(in srgb, var(--c-cream) 62%, transparent);
+}
+
+.site-search__input:focus {
+  outline: none;
+}
+
+.site-search__input::-webkit-search-cancel-button {
+  display: none;
+}
+
+.site-pop__close {
+  display: inline-grid;
+  place-items: center;
+  width: 1.9rem;
+  height: 1.9rem;
+  padding: 0;
+  border: 0;
+  border-radius: var(--radius-sm);
+  background: transparent;
+  color: var(--c-cream);
+  transition: color 280ms var(--ease-out);
+}
+
+.site-pop__close:hover,
+.site-pop__close:focus-visible {
+  color: var(--c-hover);
+}
+
+.site-search__hint {
+  margin: 0;
+  padding: 0.3rem 1rem 0.6rem;
+  color: color-mix(in srgb, var(--c-cream) 76%, transparent);
+  font-size: 0.82rem;
+}
+
+.site-search__hint[hidden],
+.site-search__results[hidden] {
+  display: none;
+}
+
+.site-search__results {
+  display: grid;
+  gap: 0.1rem;
+  max-height: min(24rem, 60vh);
+  margin: 0.2rem 0 0;
+  padding: 0.2rem 0 0.2rem;
+  overflow-y: auto;
+  list-style: none;
+  border-block-start: 1px solid color-mix(in srgb, var(--c-cream) 14%, transparent);
+}
+
+.site-search__results a {
+  display: grid;
+  gap: 0.15rem;
+  padding: 0.6rem 0.8rem;
+  border-radius: var(--radius-sm);
+  color: var(--c-cream);
+  text-decoration: none;
+  transition:
+    color 280ms var(--ease-out),
+    background-color 280ms var(--ease-out);
+}
+
+.site-search__results a b {
+  font-size: 0.98rem;
+}
+
+.site-search__results a span {
+  color: color-mix(in srgb, var(--c-cream) 78%, transparent);
+  font-size: 0.8rem;
+  line-height: 1.4;
+}
+
+.site-search__results a:hover,
+.site-search__results a:focus-visible,
+.site-search__results a[data-active] {
+  background: color-mix(in srgb, var(--c-cream) 8%, transparent);
+  color: var(--c-hover);
+}
+
+.site-search__results a:hover span,
+.site-search__results a:focus-visible span,
+.site-search__results a[data-active] span {
+  color: color-mix(in srgb, var(--c-cream) 78%, transparent);
+}
+
+.site-donate__box {
+  padding: 1.1rem 1.25rem 1.2rem;
+}
+
+.site-donate__close {
+  position: absolute;
+  inset-block-start: 0.6rem;
+  inset-inline-end: 0.6rem;
+}
+
+.site-donate__title {
+  margin: 0 2rem 0.4rem 0;
+  font-size: 1.15rem;
+  line-height: 1.3;
+}
+
+html[dir='rtl'] .site-donate__title {
+  margin: 0 0 0.4rem 2rem;
+}
+
+.site-donate__text,
+.site-donate__soon,
+.site-donate__note {
+  margin: 0 0 0.8rem;
+  color: color-mix(in srgb, var(--c-cream) 88%, transparent);
+  font-size: 0.88rem;
+  line-height: 1.55;
+}
+
+.site-donate__note {
+  margin: 0.8rem 0 0;
+  color: color-mix(in srgb, var(--c-cream) 70%, transparent);
+  font-size: 0.78rem;
+}
+
+/* the donate steps: coin, amount, QR code */
+.donate__step[hidden] {
+  display: none;
+}
+
+.donate__row {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 0.8rem;
+  margin-block-end: 0.7rem;
+}
+
+.donate__label {
+  margin: 0 0 0.6rem;
+  font-size: 0.74rem;
+  font-weight: 700;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: var(--c-sand);
+}
+
+html[lang='fa'] .donate__label,
+html[lang='ar'] .donate__label {
+  letter-spacing: 0;
+  text-transform: none;
+  font-size: 0.82rem;
+}
+
+.donate__row .donate__label {
+  margin: 0;
+}
+
+.donate__link {
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--c-cream);
+  font: inherit;
+  font-size: 0.78rem;
+  text-decoration: underline;
+  text-underline-offset: 0.2em;
+  cursor: pointer;
+  transition: color 280ms var(--ease-out);
+}
+
+.donate__link:hover,
+.donate__link:focus-visible {
+  color: var(--c-sand);
+}
+
+.donate__coins {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 0.5rem;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.donate__coins button,
+.donate__presets button,
+.donate__units button {
+  border: 1px solid color-mix(in srgb, var(--c-cream) 16%, transparent);
+  border-radius: var(--radius-sm);
+  background: color-mix(in srgb, var(--c-cream) 7%, transparent);
+  color: var(--c-cream);
+  font: inherit;
+  cursor: pointer;
+  transition:
+    background-color 280ms var(--ease-out),
+    border-color 280ms var(--ease-out),
+    color 280ms var(--ease-out);
+}
+
+.donate__coins button {
+  display: grid;
+  width: 100%;
+  gap: 0.15rem;
+  padding: 0.75rem 0.4rem;
+  text-align: center;
+}
+
+.donate__coins b {
+  font-size: 1rem;
+  letter-spacing: 0.06em;
+}
+
+.donate__coins small {
+  color: color-mix(in srgb, var(--c-cream) 72%, transparent);
+  font-size: 0.64rem;
+  line-height: 1.3;
+}
+
+.donate__coins button:hover,
+.donate__coins button:focus-visible,
+.donate__presets button:hover,
+.donate__presets button:focus-visible,
+.donate__units button:hover,
+.donate__units button:focus-visible {
+  border-color: var(--c-sand);
+  background: color-mix(in srgb, var(--c-sand) 22%, transparent);
+}
+
+.donate__presets button[aria-pressed='true'],
+.donate__units button[aria-pressed='true'] {
+  border-color: var(--c-sand);
+  background: var(--c-cream);
+  color: #0b1815;
+}
+
+.donate__presets {
+  display: grid;
+  grid-template-columns: repeat(5, 1fr);
+  gap: 0.4rem;
+  margin-block-end: 0.8rem;
+}
+
+.donate__presets[hidden],
+.donate__units[hidden] {
+  display: none;
+}
+
+.donate__presets button {
+  padding: 0.5rem 0;
+  font-size: 0.86rem;
+}
+
+.donate__units {
+  display: flex;
+  gap: 0.4rem;
+  margin-block-end: 0.6rem;
+}
+
+.donate__units button {
+  padding: 0.3rem 0.8rem;
+  font-size: 0.72rem;
+  font-weight: 700;
+  letter-spacing: 0.06em;
+}
+
+.donate__field {
+  display: grid;
+  gap: 0.3rem;
+  font-size: 0.78rem;
+  color: color-mix(in srgb, var(--c-cream) 80%, transparent);
+}
+
+.donate__field input {
+  box-sizing: border-box;
+  width: 100%;
+  padding: 0.65rem 0.8rem;
+  border: 1px solid color-mix(in srgb, var(--c-cream) 22%, transparent);
+  border-radius: var(--radius-sm);
+  background: rgb(0 0 0 / 0.25);
+  color: var(--c-cream);
+  font: inherit;
+  font-size: 1.15rem;
+  text-align: start;
+}
+
+.donate__field input:focus-visible {
+  border-color: var(--c-sand);
+  outline: 2px solid color-mix(in srgb, var(--c-sand) 55%, transparent);
+  outline-offset: 1px;
+}
+
+.donate__sum {
+  margin: 0.7rem 0 0.2rem;
+  font-size: 0.92rem;
+  font-weight: 700;
+  direction: ltr;
+  unicode-bidi: plaintext;
+  text-align: start;
+}
+
+.donate__sum.is-empty {
+  color: color-mix(in srgb, var(--c-cream) 60%, transparent);
+  font-weight: 400;
+  direction: inherit;
+}
+
+.donate__hint {
+  margin: 0 0 0.8rem;
+  color: color-mix(in srgb, var(--c-cream) 66%, transparent);
+  font-size: 0.74rem;
+  line-height: 1.5;
+}
+
+.donate__go,
+.donate__copy {
+  padding: 0.55rem 1rem;
+  border: 0;
+  border-radius: var(--radius-sm);
+  background: var(--c-cream);
+  color: #0b1815;
+  font: inherit;
+  font-size: 0.82rem;
+  font-weight: 700;
+  cursor: pointer;
+  transition:
+    background-color 280ms var(--ease-out),
+    color 280ms var(--ease-out);
+}
+
+.donate__go {
+  width: 100%;
+}
+
+.donate__go:disabled {
+  opacity: 0.4;
+  cursor: not-allowed;
+}
+
+.donate__go:not(:disabled):hover,
+.donate__go:not(:disabled):focus-visible,
+.donate__copy:hover,
+.donate__copy:focus-visible {
+  background: var(--c-hover);
+  color: var(--c-cream);
+}
+
+.donate__qr {
+  display: grid;
+  place-items: center;
+  width: min(15rem, 100%);
+  aspect-ratio: 1;
+  margin: 0 auto 0.8rem;
+  overflow: hidden;
+  border-radius: var(--radius-sm);
+  background: #fff;
+}
+
+.donate__qr svg {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+
+.donate__pay {
+  margin: 0 0 0.5rem;
+  font-size: 1.05rem;
+  text-align: center;
+  direction: ltr;
+}
+
+.donate__pay strong {
+  font-size: 1.25rem;
+}
+
+.donate__step[data-step='pay'] > .donate__copy {
+  display: block;
+  margin: 0 auto 0.7rem;
+}
+
+.donate__step[data-step='pay'] .donate__hint {
+  text-align: center;
+  margin-block-end: 0.5rem;
+}
+
+.donate__switch {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.5rem;
+  margin-block-end: 0.8rem;
+  font-size: 0.76rem;
+  cursor: pointer;
+}
+
+.donate__switch[hidden] {
+  display: none;
+}
+
+.donate__addr {
+  display: grid;
+  grid-template-columns: 1fr auto;
+  align-items: center;
+  gap: 0.15rem 0.7rem;
+  padding: 0.55rem 0.65rem;
+  border-radius: var(--radius-sm);
+  background: color-mix(in srgb, var(--c-cream) 7%, transparent);
+}
+
+.donate__addr small {
+  grid-column: 1 / -1;
+  color: color-mix(in srgb, var(--c-cream) 66%, transparent);
+  font-size: 0.66rem;
+}
+
+.donate__addr code {
+  font-size: 0.7rem;
+  line-height: 1.45;
+  overflow-wrap: anywhere;
+  direction: ltr;
+  text-align: left;
+}
+
+.donate__addr .donate__copy {
+  padding: 0.3rem 0.7rem;
+  font-size: 0.72rem;
+}
+
+.donate__warn {
+  margin: 0.7rem 0 0.4rem;
+  color: var(--c-sand);
+  font-size: 0.76rem;
+  line-height: 1.5;
+}
+
+.donate__thanks {
+  margin: 0;
+  color: color-mix(in srgb, var(--c-cream) 66%, transparent);
+  font-size: 0.74rem;
+  text-align: center;
+}
+
+/* ------------------------------------------------------------ one height, one bottom line */
+
+/*
+ * Every box of the header (language, Donate, Subscribe) and every icon is exactly as high as the language box, and the
+ * whole row stands on the same line as the bottom of the logo's letters (the mark and the two lines of text share it too).
+ */
+.site-header {
+  --box-h: 1.85rem;
+}
+
+.site-header__inner {
+  align-items: flex-end;
+  min-height: var(--header-h);
+  padding-block-end: 1.05rem;
+}
+
+.site-logo {
+  align-items: flex-end;
+}
+
+.site-header__actions {
+  align-items: flex-end;
+}
+
+.lang-switcher__current,
+.site-header__donate,
+.site-header__subscribe {
+  box-sizing: border-box;
+  height: var(--box-h);
+  padding-block: 0;
+  padding-inline: 0.85rem;
+  align-items: center;
+  font-size: 0.66rem;
+  line-height: 1;
+}
+
+.site-header__icon {
+  width: var(--box-h);
+  height: var(--box-h);
+}
+
+@media (max-width: 599px) {
+  .site-header__inner {
+    gap: 0.5rem;
+    padding-inline: 0.9rem;
+  }
+
+  .site-header__actions {
+    gap: 0.4rem;
+  }
+
+  .lang-switcher__current,
+  .site-header__donate,
+  .site-header__subscribe {
+    padding-inline: 0.55rem;
+    font-size: 0.6rem;
+    letter-spacing: 0.08em;
+  }
+
+  .lang-switcher__current {
+    gap: 0.25rem;
+  }
+
+  .site-header__icon {
+    width: 1.7rem;
+  }
+}
+
+@media (max-width: 359px) {
+  .site-header__actions {
+    gap: 0.25rem;
+  }
+
+  .lang-switcher__current,
+  .site-header__donate,
+  .site-header__subscribe {
+    padding-inline: 0.42rem;
+    font-size: 0.56rem;
+  }
+
+  .site-header__icon {
+    width: 1.5rem;
+  }
+
+  .site-logo__mark {
+    width: 2rem;
+  }
+}
+
+/* phones and touch screens: no arrow slides in, so a touched button never changes its width and never pushes the others out of the row */
+@media (max-width: 599px), (hover: none) {
+  .site-header__subscribe::after,
+  .site-header__donate::after {
+    display: none;
+  }
+
+  .site-header__subscribe:hover,
+  .site-header__subscribe:focus-visible,
+  .site-header__donate:hover,
+  .site-header__donate:focus-visible {
+    gap: 0;
+    transform: none;
+  }
+}
+
+@media (max-width: 599px) {
+  .site-logo {
+    gap: 0.6rem;
+  }
+
+  .site-logo__mark {
+    width: 1.95rem;
+  }
+
+  .site-header {
+    --box-h: 1.75rem;
+  }
+}
+
+@media (max-width: 359px) {
+  .site-logo__mark {
+    width: 1.7rem;
+  }
+}
+
+.site-donate__box {
+  max-height: calc(100svh - var(--header-h) - 1rem);
+  overflow-y: auto;
+}
+
+/* the pledge: 60 % of every gift goes to environmental charities and tree planting; loud on purpose, and the same on every step */
+.donate-pledge {
+  position: relative;
+  display: grid;
+  grid-template-columns: auto auto 1fr;
+  align-items: center;
+  gap: 0.2rem 0.7rem;
+  margin: 0 0 1rem;
+  padding: 0.8rem 0.95rem;
+  overflow: hidden;
+  border: 1px solid color-mix(in srgb, var(--c-sand) 70%, transparent);
+  border-radius: var(--radius-sm);
+  background: linear-gradient(120deg, color-mix(in srgb, var(--c-teal) 92%, #000), color-mix(in srgb, var(--c-teal) 55%, #000));
+  color: var(--c-cream);
+  box-shadow: 0 0 0 3px color-mix(in srgb, var(--c-teal) 28%, transparent);
+}
+
+.donate-pledge::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(100deg, transparent 35%, rgb(255 255 255 / 0.14) 50%, transparent 65%);
+  transform: translateX(-120%);
+  animation: pledge-sheen 5s ease-in-out 1.2s infinite;
+  pointer-events: none;
+}
+
+html[dir='rtl'] .donate-pledge::after {
+  transform: translateX(120%);
+  animation-name: pledge-sheen-rtl;
+}
+
+@keyframes pledge-sheen {
+  60%,
+  100% {
+    transform: translateX(120%);
+  }
+}
+
+@keyframes pledge-sheen-rtl {
+  60%,
+  100% {
+    transform: translateX(-120%);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .donate-pledge::after {
+    animation: none;
+  }
+}
+
+.donate-pledge__tree {
+  color: var(--c-cream);
+}
+
+.donate-pledge__big {
+  font-size: 2.5rem;
+  font-weight: 800;
+  line-height: 1;
+  letter-spacing: -0.02em;
+  color: #fff;
+  direction: ltr;
+}
+
+.donate-pledge__text {
+  font-size: 0.9rem;
+  font-weight: 800;
+  line-height: 1.4;
+}
+
+html[lang='fa'] .donate-pledge__text,
+html[lang='ar'] .donate-pledge__text {
+  font-size: 0.95rem;
+}
+
+.donate__share {
+  margin: 0.2rem 0 0.5rem;
+  color: var(--c-sand);
+  font-size: 0.8rem;
+  font-weight: 700;
+  line-height: 1.5;
+  direction: inherit;
+}
+
+.donate__step[data-step='pay'] .donate__share {
+  text-align: center;
+}
+
+.donate__share[hidden] {
+  display: none;
+}
+
+.donate__qr.is-failed {
+  padding: 1rem;
+  color: #0b1815;
+  font-size: 0.82rem;
+  font-weight: 700;
+  line-height: 1.5;
+  text-align: center;
+}
+
+/* Subscribe is a button now (it opens a box like Donate); it keeps the look of the link it was */
+button.site-header__subscribe {
+  border: 0;
+  font-family: inherit;
+  cursor: pointer;
+}
+
+.site-header__subscribe[aria-expanded='true'] {
+  color: var(--c-hover);
+}
+
+/* the Subscribe box */
+.sub-points {
+  display: grid;
+  gap: 0.7rem;
+  margin: 0 0 1rem;
+  padding: 0;
+  list-style: none;
+}
+
+.sub-points li {
+  display: grid;
+  grid-template-columns: auto 1fr;
+  align-items: start;
+  gap: 0.75rem;
+}
+
+.sub-points b {
+  display: grid;
+  place-items: center;
+  width: 1.7rem;
+  height: 1.7rem;
+  border-radius: 50%;
+  background: var(--c-sand);
+  color: #0b1815;
+  font-size: 0.85rem;
+  font-weight: 800;
+}
+
+.sub-points strong {
+  display: block;
+  font-size: 0.95rem;
+  line-height: 1.3;
+}
+
+.sub-points span {
+  display: block;
+  margin-block-start: 0.1rem;
+  color: color-mix(in srgb, var(--c-cream) 82%, transparent);
+  font-size: 0.84rem;
+  line-height: 1.5;
+}
+
+/* the link from the box to the Subscribe page */
+.sub-more {
+  display: inline-block;
+  margin-block-start: 0.9rem;
+  color: color-mix(in srgb, var(--c-cream) 78%, transparent);
+  font-size: 0.8rem;
+  text-decoration: underline;
+  text-underline-offset: 0.25em;
+}
+
+.sub-more:hover,
+.sub-more:focus-visible {
+  color: var(--c-sand);
+}
+
+.sub-form__fields {
+  display: grid;
+  gap: 0.75rem;
+}
+
+.sub-form__fields[hidden] {
+  display: none;
+}
+
+.sub-form__field {
+  display: grid;
+  gap: 0.3rem;
+  font-size: 0.78rem;
+  color: color-mix(in srgb, var(--c-cream) 80%, transparent);
+}
+
+.sub-form__field input {
+  box-sizing: border-box;
+  width: 100%;
+  padding: 0.65rem 0.8rem;
+  border: 1px solid color-mix(in srgb, var(--c-cream) 22%, transparent);
+  border-radius: var(--radius-sm);
+  background: rgb(0 0 0 / 0.25);
+  color: var(--c-cream);
+  font: inherit;
+  font-size: 1rem;
+  text-align: start;
+}
+
+.sub-form__field input::placeholder {
+  color: color-mix(in srgb, var(--c-cream) 42%, transparent);
+}
+
+.sub-form__field input:focus-visible {
+  border-color: var(--c-sand);
+  outline: 2px solid color-mix(in srgb, var(--c-sand) 55%, transparent);
+  outline-offset: 1px;
+}
+
+.sub-form__field input[aria-invalid='true'] {
+  border-color: #e0846f;
+}
+
+/* a field for robots only: out of sight and out of the tab order */
+.sub-form__trap {
+  position: absolute;
+  inset-inline-start: -9999px;
+  width: 1px;
+  height: 1px;
+  opacity: 0;
+}
+
+/* the language of the weekly PDF: three small choices in a row */
+.sub-form__lang {
+  margin: 0;
+  padding: 0;
+  border: 0;
+  min-inline-size: 0;
+}
+
+.sub-form__lang legend {
+  padding: 0;
+  margin-block-end: 0.35rem;
+  font-size: 0.78rem;
+  color: color-mix(in srgb, var(--c-cream) 80%, transparent);
+}
+
+.sub-form__langs {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.45rem;
+}
+
+.sub-form__lang-opt {
+  position: relative;
+  cursor: pointer;
+}
+
+.sub-form__lang-opt input {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  margin: 0;
+  opacity: 0;
+  cursor: pointer;
+}
+
+.sub-form__lang-opt span {
+  display: block;
+  padding: 0.45rem 0.85rem;
+  border: 1px solid color-mix(in srgb, var(--c-cream) 22%, transparent);
+  border-radius: 999px;
+  background: rgb(0 0 0 / 0.25);
+  color: color-mix(in srgb, var(--c-cream) 82%, transparent);
+  font-size: 0.86rem;
+  line-height: 1.2;
+}
+
+.sub-form__lang-opt input:checked + span {
+  border-color: var(--c-sand);
+  background: color-mix(in srgb, var(--c-sand) 22%, transparent);
+  color: var(--c-cream);
+}
+
+.sub-form__lang-opt input:focus-visible + span {
+  outline: 2px solid color-mix(in srgb, var(--c-sand) 70%, transparent);
+  outline-offset: 2px;
+}
+
+.sub-form__consent {
+  display: grid;
+  grid-template-columns: auto 1fr;
+  align-items: start;
+  gap: 0.6rem;
+  font-size: 0.78rem;
+  line-height: 1.5;
+  color: color-mix(in srgb, var(--c-cream) 84%, transparent);
+  cursor: pointer;
+}
+
+.sub-form__consent input {
+  margin-block-start: 0.2rem;
+  accent-color: var(--c-sand);
+}
+
+.sub-form__consent a {
+  color: var(--c-cream);
+  text-decoration: underline;
+  text-underline-offset: 0.2em;
+}
+
+.sub-form__msg {
+  margin: 0.7rem 0 0;
+  min-height: 1.2em;
+  font-size: 0.84rem;
+  line-height: 1.5;
+}
+
+.sub-form__msg[data-kind='error'] {
+  color: #f0a08c;
+}
+
+.sub-form__msg[data-kind='ok'] {
+  padding: 0.8rem 0.9rem;
+  border-radius: var(--radius-sm);
+  background: color-mix(in srgb, var(--c-teal) 70%, #000);
+  color: var(--c-cream);
+  font-size: 0.92rem;
+  font-weight: 700;
+}
+
+/* ------------------------------------------------------------ the slogan */
+
+/* the slogan is in the menu (and in the footer, footer.css); the bar itself has none */
+/* in the menu: the first line of its foot, on its own row */
+.site-menu__slogan {
+  flex: 1 0 100%;
+  margin: 0 0 0.9rem;
+  color: var(--c-cream);
+  text-shadow: 0 1px 14px rgb(0 0 0 / 0.85);
+  font-family: 'Liberation Serif', Georgia, serif;
+  font-size: clamp(1.2rem, 1.2vw + 0.95rem, 1.7rem);
+  line-height: 1.4;
+}
+
+html[lang='fa'] .site-menu__slogan,
+html[lang='ar'] .site-menu__slogan {
+  font-family: var(--font-body);
+  line-height: 1.8;
+}

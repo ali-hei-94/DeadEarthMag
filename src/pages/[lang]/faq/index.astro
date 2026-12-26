@@ -1,0 +1,74 @@
+---
+import PageContent from '../../../components/PageContent.astro';
+import { getLocale, isLocale, locales, localizedPath, t } from '../../../lib/i18n';
+
+export function getStaticPaths() {
+  return locales.map((lang) => ({ params: { lang } }));
+}
+
+const locale = getLocale(Astro.params.lang);
+if (!isLocale(Astro.params.lang ?? '')) {
+  return Astro.redirect('/en/');
+}
+const dict = t(locale);
+const pg = dict.pages;
+---
+
+<PageContent locale={locale} slug="faq" kind="faq">
+  <Fragment slot="after">
+    <section class="pg-card pg-still">
+      <h3>{pg.faqStillTitle}</h3>
+      <p>{pg.faqStillText}</p>
+      <a class="pg-btn" href={localizedPath(locale, 'contact')}>{pg.ctaContactBtn}</a>
+    </section>
+  </Fragment>
+</PageContent>
+
+<script>
+  /* The search box hides the questions that do not hold the typed words; the matches open. Without it every question just stays in its group. */
+  const root = document.querySelector<HTMLElement>('[data-faqs]');
+  if (root) {
+    const field = root.querySelector<HTMLInputElement>('[data-faq-find]')!;
+    const none = root.querySelector<HTMLElement>('[data-faq-none]')!;
+    const groups = [...root.querySelectorAll<HTMLElement>('[data-faq-group]')];
+    const items = [...root.querySelectorAll<HTMLDetailsElement>('[data-faq-item]')];
+
+    /* lower case, without accents and Arabic marks, with the letters Persian and Arabic write differently made the same */
+    const plain = (s: string) =>
+      s
+        .toLowerCase()
+        .normalize('NFKD')
+        .replace(/[ً-ٰٟـ̀-ͯ]/g, '')
+        .replace(/[يى]/g, 'ی')
+        .replace(/ك/g, 'ک')
+        .replace(/ة/g, 'ه')
+        .replace(/[أإآٱ]/g, 'ا')
+        .replace(/ؤ/g, 'و')
+        .replace(/[‌‍]/g, ' ')
+        .replace(/\s+/g, ' ')
+        .trim();
+    const texts = items.map((d) => plain(d.textContent ?? ''));
+
+    const run = () => {
+      const words = plain(field.value).split(' ').filter(Boolean);
+      let shown = 0;
+      items.forEach((d, i) => {
+        const hit = words.every((w) => texts[i].includes(w));
+        d.hidden = !hit;
+        d.open = words.length > 0 && hit;
+        if (hit) shown++;
+      });
+      groups.forEach((g) => (g.hidden = !g.querySelector('[data-faq-item]:not([hidden])')));
+      none.hidden = shown > 0;
+    };
+    field.addEventListener('input', run);
+
+    /* a link to one question opens it */
+    const openHash = () => {
+      const d = location.hash ? document.getElementById(decodeURIComponent(location.hash.slice(1))) : null;
+      if (d instanceof HTMLDetailsElement) d.open = true;
+    };
+    openHash();
+    addEventListener('hashchange', openHash);
+  }
+</script>

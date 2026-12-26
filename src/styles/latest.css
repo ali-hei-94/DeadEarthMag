@@ -1,0 +1,517 @@
+/*
+ * The "Latest stories" section of the home page (components/home/Latest.astro): after the hero, before the footer.
+ * Three tall photographic panels side by side. One is open: wide and bright, with its words. The others are narrow slivers with a
+ * big outlined number and their topic written upright. The open one changes by itself (a thin sand line shows the time) and at once
+ * when a panel is pointed at, focused or held with a finger; every panel is one link. On a phone the panels are stacked: one open,
+ * two closed rows.
+ */
+
+.latest {
+  --dir: 1;
+  --origin: left;
+  --line: color-mix(in srgb, var(--c-cream) 16%, transparent);
+  position: relative;
+  padding-block: clamp(2.6rem, 5vw, 4.4rem) clamp(2.8rem, 5vw, 4.6rem);
+  background: #000;
+  color: var(--c-cream);
+}
+
+html[dir='rtl'] .latest {
+  --dir: -1;
+  --origin: right;
+}
+
+/* a thin sand line at the top, fading out to both sides: the end of the story and the start of the magazine */
+.latest::before {
+  content: '';
+  position: absolute;
+  inset: 0 0 auto;
+  height: 1px;
+  background: linear-gradient(to right, transparent, color-mix(in srgb, var(--c-sand) 70%, transparent) 50%, transparent);
+}
+
+.latest__inner {
+  width: min(100% - 2.5rem, 82rem);
+  margin-inline: auto;
+}
+
+/* ------------------------------------------------------------ the heading: one line, small */
+
+.latest__head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 0.8rem 3rem;
+  margin-block-end: clamp(1.2rem, 2.4vw, 2rem);
+}
+
+.latest__kicker {
+  display: flex;
+  align-items: center;
+  gap: 0.9rem;
+  margin: 0;
+  color: var(--c-sand);
+  font-size: 0.74rem;
+  font-weight: 700;
+  letter-spacing: 0.24em;
+  text-transform: uppercase;
+}
+
+.latest__kicker::before {
+  content: '';
+  width: 2.4rem;
+  height: 2px;
+  background: var(--c-sand);
+}
+
+html[lang='fa'] .latest__kicker,
+html[lang='ar'] .latest__kicker {
+  font-size: 0.92rem;
+  letter-spacing: 0;
+}
+
+.latest__title {
+  margin: 0.6rem 0 0;
+  font-family: var(--font-serif);
+  font-size: clamp(2.2rem, 4.8vw, 4.4rem);
+  font-weight: 700;
+  line-height: 1;
+  letter-spacing: -0.025em;
+}
+
+html[lang='fa'] .latest__title,
+html[lang='ar'] .latest__title {
+  font-family: var(--font-body);
+  font-size: clamp(2rem, 4.2vw, 3.8rem);
+  line-height: 1.3;
+  letter-spacing: 0;
+}
+
+.latest__lead {
+  max-width: 22rem;
+  margin: 0;
+  color: color-mix(in srgb, var(--c-cream) 78%, transparent);
+  font-size: 1.02rem;
+  line-height: 1.55;
+  text-align: end;
+}
+
+/* ------------------------------------------------------------ the panels */
+
+.panels {
+  display: flex;
+  gap: 0.45rem;
+  height: clamp(25rem, 33vw, 30rem);
+}
+
+.panel {
+  position: relative;
+  flex: 1 1 0;
+  min-width: 0;
+  overflow: hidden;
+  border: 1px solid var(--line);
+  border-radius: var(--radius-box);
+  background: #000;
+  color: var(--c-cream);
+  text-decoration: none;
+  transition:
+    flex-grow 850ms cubic-bezier(0.2, 0.8, 0.2, 1),
+    border-color 320ms var(--ease-out);
+}
+
+.panel.is-active {
+  flex-grow: 4.6;
+  border-color: color-mix(in srgb, var(--c-sand) 60%, transparent);
+}
+
+.panel:focus-visible {
+  outline: 2px solid var(--c-sand);
+  outline-offset: 3px;
+}
+
+/* the photograph: dim and narrow when closed, bright when open; black from the bottom and the text side for the words */
+.panel__photo {
+  position: absolute;
+  inset: 0;
+  display: block;
+}
+
+.panel__photo img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  filter: brightness(0.66) saturate(0.9);
+  transition:
+    filter 800ms var(--ease-out),
+    transform 1400ms var(--ease-out);
+}
+
+.panel.is-active .panel__photo img,
+.panel:hover .panel__photo img {
+  filter: none;
+}
+
+.panel.is-active:hover .panel__photo img {
+  transform: scale(1.04);
+}
+
+.panel__photo::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background:
+    linear-gradient(to top, rgb(0 0 0 / 0.93) 0%, rgb(0 0 0 / 0.72) 38%, rgb(0 0 0 / 0.25) 66%, rgb(0 0 0 / 0) 86%),
+    linear-gradient(to right, rgb(0 0 0 / 0.55), rgb(0 0 0 / 0) 70%);
+}
+
+html[dir='rtl'] .panel__photo::after {
+  background:
+    linear-gradient(to top, rgb(0 0 0 / 0.93) 0%, rgb(0 0 0 / 0.72) 38%, rgb(0 0 0 / 0.25) 66%, rgb(0 0 0 / 0) 86%),
+    linear-gradient(to left, rgb(0 0 0 / 0.55), rgb(0 0 0 / 0) 70%);
+}
+
+/* the time of the open panel: a thin sand line along its top edge */
+.panel__bar {
+  position: absolute;
+  inset: 0 0 auto;
+  z-index: 2;
+  height: 3px;
+  background: var(--c-sand);
+  transform: scaleX(0);
+  transform-origin: var(--origin);
+  pointer-events: none;
+}
+
+.panels.is-playing .panel.is-active .panel__bar {
+  animation: latest-bar var(--tick, 5600ms) linear forwards;
+}
+
+@keyframes latest-bar {
+  to {
+    transform: scaleX(1);
+  }
+}
+
+/* the big outlined number, and the topic written upright on the closed panels */
+.panel__num {
+  position: absolute;
+  inset-block-start: clamp(0.9rem, 1.6vw, 1.4rem);
+  inset-inline-start: clamp(0.9rem, 1.6vw, 1.5rem);
+  z-index: 1;
+  font-family: var(--font-serif);
+  font-size: clamp(2.6rem, 4.4vw, 5.2rem);
+  font-weight: 700;
+  line-height: 1;
+  color: transparent;
+  -webkit-text-stroke: 1.5px color-mix(in srgb, var(--c-cream) 80%, transparent);
+  transition: -webkit-text-stroke-color 500ms var(--ease-out);
+}
+
+html[lang='fa'] .panel__num,
+html[lang='ar'] .panel__num {
+  font-family: var(--font-body);
+}
+
+.panel.is-active .panel__num {
+  -webkit-text-stroke-color: var(--c-sand);
+}
+
+.panel__side {
+  /* physical sides on purpose: the text is upright, so the logical sides turn with it */
+  position: absolute;
+  bottom: clamp(1rem, 1.8vw, 1.5rem);
+  left: clamp(1rem, 1.8vw, 1.6rem);
+  z-index: 1;
+  writing-mode: vertical-rl;
+  transform: rotate(180deg);
+  color: var(--c-sand);
+  font-size: 0.78rem;
+  font-weight: 700;
+  letter-spacing: 0.22em;
+  text-transform: uppercase;
+  white-space: nowrap;
+  transition: opacity 400ms var(--ease-out);
+}
+
+html[dir='rtl'] .panel__side {
+  left: auto;
+  right: clamp(1rem, 1.8vw, 1.6rem);
+}
+
+html[lang='fa'] .panel__side,
+html[lang='ar'] .panel__side {
+  font-size: 0.95rem;
+  letter-spacing: 0;
+  text-transform: none;
+}
+
+.panel.is-active .panel__side {
+  opacity: 0;
+}
+
+/* the words of the open panel (a fixed width, so they do not re-flow while the panel opens) */
+.panel__body {
+  position: absolute;
+  inset-inline-start: clamp(1.1rem, 2.2vw, 2rem);
+  inset-block-end: clamp(1.1rem, 2.2vw, 1.9rem);
+  z-index: 1;
+  display: flex;
+  flex-direction: column;
+  gap: 0.7rem;
+  width: clamp(19rem, 34vw, 36rem);
+  max-width: calc(100% - 2.2rem);
+  opacity: 0;
+  transform: translateY(1rem);
+  pointer-events: none;
+  text-shadow: 0 1px 14px rgb(0 0 0 / 0.75), 0 0 2px rgb(0 0 0 / 0.6);
+  transition:
+    opacity 300ms var(--ease-out),
+    transform 300ms var(--ease-out);
+}
+
+.panel.is-active .panel__body {
+  opacity: 1;
+  transform: none;
+  transition-duration: 600ms;
+  transition-delay: 260ms;
+}
+
+.panel__tags {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.4rem 0.8rem;
+  font-size: 0.74rem;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: color-mix(in srgb, var(--c-cream) 78%, transparent);
+}
+
+.panel__topic {
+  color: var(--c-sand);
+  font-weight: 700;
+  letter-spacing: 0.2em;
+}
+
+.panel__new {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.45rem;
+  padding: 0.18rem 0.6rem;
+  border: 1px solid color-mix(in srgb, var(--c-sand) 70%, transparent);
+  border-radius: var(--radius-box);
+  background: rgb(0 0 0 / 0.55);
+  color: var(--c-sand);
+  font-weight: 700;
+}
+
+.panel__new i {
+  width: 0.42rem;
+  height: 0.42rem;
+  border-radius: 50%;
+  background: var(--c-sand);
+}
+
+.panel__impact {
+  padding: 0.12rem 0.5rem;
+  border: 1px solid color-mix(in srgb, var(--c-cream) 32%, transparent);
+  border-radius: var(--radius-box);
+  color: var(--c-cream);
+}
+
+html[lang='fa'] .panel__tags,
+html[lang='ar'] .panel__tags,
+html[lang='fa'] .panel__topic,
+html[lang='ar'] .panel__topic {
+  font-size: 0.86rem;
+  letter-spacing: 0;
+  text-transform: none;
+}
+
+.panel__title {
+  font-family: var(--font-serif);
+  font-size: clamp(1.45rem, 1.7vw + 0.7rem, 2.5rem);
+  font-weight: 700;
+  line-height: 1.1;
+  letter-spacing: -0.01em;
+  text-wrap: balance;
+  transition: color 300ms var(--ease-out);
+}
+
+html[lang='fa'] .panel__title,
+html[lang='ar'] .panel__title {
+  font-family: var(--font-body);
+  line-height: 1.45;
+  letter-spacing: 0;
+}
+
+.panel:hover .panel__title,
+.panel:focus-visible .panel__title {
+  color: var(--c-sand);
+}
+
+.panel__summary {
+  color: color-mix(in srgb, var(--c-cream) 86%, transparent);
+  font-size: 0.98rem;
+  line-height: 1.6;
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  line-clamp: 2;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+}
+
+.panel__cta {
+  display: inline-flex;
+  align-items: center;
+  align-self: flex-start;
+  gap: 0.9rem;
+  margin-block-start: 0.2rem;
+  padding: 0.8rem 1.2rem;
+  border: 1px solid color-mix(in srgb, var(--c-cream) 65%, transparent);
+  border-radius: var(--radius-box);
+  background: rgb(0 0 0 / 0.4);
+  color: var(--c-cream);
+  font-size: 0.74rem;
+  font-weight: 700;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+  transition:
+    background-color 300ms var(--ease-out),
+    border-color 300ms var(--ease-out),
+    color 300ms var(--ease-out);
+}
+
+html[lang='fa'] .panel__cta,
+html[lang='ar'] .panel__cta {
+  font-size: 0.92rem;
+  letter-spacing: 0;
+  text-transform: none;
+}
+
+.panel:hover .panel__cta,
+.panel:focus-visible .panel__cta {
+  border-color: var(--c-cream);
+  background: var(--c-cream);
+  color: #000;
+}
+
+.panel__arrow {
+  flex: none;
+  scale: var(--dir) 1;
+  transition: translate 320ms var(--ease-out);
+}
+
+.panel:hover .panel__arrow,
+.panel:focus-visible .panel__arrow {
+  translate: calc(var(--dir) * 0.5rem) 0;
+}
+
+/* ------------------------------------------------------------ a phone: the same panels, stacked; one open, two closed rows */
+
+@media (max-width: 47.99rem) {
+  .panels {
+    flex-direction: column;
+    height: 34rem;
+  }
+
+  .panel {
+    -webkit-tap-highlight-color: transparent;
+    -webkit-touch-callout: none;
+    user-select: none;
+  }
+
+  .panel__num {
+    inset-block-start: 0.55rem;
+    font-size: 2.3rem;
+  }
+
+  /* a closed row: the number, and the topic beside it written in the line */
+  .panel__side {
+    writing-mode: horizontal-tb;
+    transform: none;
+    top: 50%;
+    bottom: auto;
+    left: 4.4rem;
+    right: auto;
+    translate: 0 -50%;
+    font-size: 0.8rem;
+  }
+
+  html[dir='rtl'] .panel__side {
+    left: auto;
+    right: 4.4rem;
+  }
+
+  .panel__body,
+  .panel.is-active .panel__body {
+    inset-inline: 1.1rem;
+    inset-block-end: 1rem;
+    width: auto;
+    max-width: none;
+    gap: 0.55rem;
+  }
+
+  .panel__title {
+    font-size: 1.4rem;
+  }
+
+  .panel__summary {
+    font-size: 0.92rem;
+  }
+
+  .panel__tags {
+    text-shadow: 0 0 8px #000, 0 1px 14px #000;
+  }
+
+  /* one line, so the button stays a button */
+  .panel__cta {
+    padding: 0.7rem 1rem;
+    font-size: 0.68rem;
+    letter-spacing: 0.1em;
+    white-space: nowrap;
+  }
+
+  html[lang='fa'] .panel__cta,
+  html[lang='ar'] .panel__cta {
+    font-size: 0.85rem;
+    letter-spacing: 0;
+  }
+
+  .latest__lead {
+    text-align: start;
+  }
+}
+
+/* ------------------------------------------------------------ motion: rise into view */
+
+@keyframes latest-rise {
+  from {
+    opacity: 0;
+    transform: translateY(2rem);
+  }
+}
+
+html.de-motion .panels:not(.is-in),
+html.de-motion .latest__head:not(.is-in) {
+  opacity: 0;
+}
+
+html.de-motion .panels.is-in,
+html.de-motion .latest__head.is-in {
+  animation: latest-rise 900ms var(--ease-out) backwards;
+}
+
+html.de-motion .panels.is-in {
+  animation-delay: 140ms;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .panel,
+  .panel__photo img,
+  .panel__body {
+    transition: none;
+  }
+}

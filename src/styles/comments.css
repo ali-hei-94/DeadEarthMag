@@ -1,0 +1,161 @@
+/*
+ * The comment box under an article (Comments.astro). It needs a script to list and to send, so without one it stays hidden.
+ *   .cmt__list    the approved comments, oldest first
+ *   .cmt__form    name (optional), the comment, a trap field for robots
+ */
+
+.cmt {
+  display: none;
+  max-width: 44rem;
+  margin-inline: auto;
+}
+
+.js .cmt {
+  display: block;
+}
+
+.cmt__list {
+  display: grid;
+  gap: 0.9rem;
+  margin: 1.2rem 0 0;
+  padding: 0;
+  list-style: none;
+}
+
+.cmt__item {
+  padding: 1rem 1.2rem;
+  border: 1px solid var(--pg-line);
+  border-radius: var(--radius-box);
+  background: var(--pg-card);
+}
+
+.cmt__who {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 0.2rem 0.8rem;
+  margin: 0 0 0.45rem;
+  font-size: 0.82rem;
+  color: color-mix(in srgb, var(--c-cream) 62%, transparent);
+}
+
+.cmt__who b {
+  color: var(--c-cream);
+  font-size: 0.98rem;
+}
+
+.cmt__text {
+  margin: 0;
+  color: color-mix(in srgb, var(--c-cream) 92%, transparent);
+  line-height: 1.7;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+
+html[lang='fa'] .cmt__text,
+html[lang='ar'] .cmt__text {
+  line-height: 1.95;
+}
+
+/* the magazine's answer: set apart under the comment */
+.cmt__reply {
+  margin: 0.9rem 0 0;
+  padding: 0.1rem 0;
+  padding-inline: 0.95rem 0;
+  border-inline-start: 2px solid color-mix(in srgb, var(--c-cream) 38%, transparent);
+}
+
+.cmt__none {
+  margin: 1rem 0 0;
+  color: color-mix(in srgb, var(--c-cream) 70%, transparent);
+}
+
+.cmt__form {
+  display: grid;
+  gap: 1rem;
+  margin-block-start: 1.6rem;
+  padding: 1.4rem;
+  border: 1px solid var(--pg-line);
+  border-radius: var(--radius-box);
+  background: var(--pg-card);
+}
+
+.cmt__field {
+  display: grid;
+  gap: 0.35rem;
+  font-size: 0.82rem;
+  color: color-mix(in srgb, var(--c-cream) 82%, transparent);
+}
+
+.cmt__field input,
+.cmt__field textarea {
+  box-sizing: border-box;
+  width: 100%;
+  padding: 0.75rem 0.85rem;
+  border: 1px solid color-mix(in srgb, var(--c-cream) 24%, transparent);
+  border-radius: var(--radius-sm);
+  background: rgb(0 0 0 / 0.35);
+  color: var(--c-cream);
+  font: inherit;
+  font-size: 1rem;
+  text-align: start;
+}
+
+.cmt__field textarea {
+  min-height: 8rem;
+  resize: vertical;
+  line-height: 1.6;
+}
+
+.cmt__field input:focus-visible,
+.cmt__field textarea:focus-visible {
+  border-color: var(--c-sand);
+  outline: 2px solid color-mix(in srgb, var(--c-sand) 55%, transparent);
+  outline-offset: 1px;
+}
+
+/* the trap: out of sight and out of reach, but still in the page for robots */
+.cmt__trap {
+  position: absolute;
+  inset-inline-start: -9999px;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+}
+
+.cmt__note {
+  margin: 0;
+  color: color-mix(in srgb, var(--c-cream) 62%, transparent);
+  font-size: 0.86rem;
+  line-height: 1.6;
+}
+
+.cmt__row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.6rem 1.2rem;
+}
+
+.cmt__send[disabled] {
+  opacity: 0.6;
+  cursor: progress;
+}
+
+.cmt__count {
+  margin: 0;
+  color: color-mix(in srgb, var(--c-cream) 62%, transparent);
+  font-size: 0.82rem;
+}
+
+.cmt__status {
+  margin: 0;
+  padding: 0.7rem 1rem;
+  border: 1px solid color-mix(in srgb, var(--c-sand) 55%, transparent);
+  border-radius: var(--radius-box);
+  color: var(--c-cream);
+}
+
+.cmt__status--bad {
+  border-color: #e0846f;
+}

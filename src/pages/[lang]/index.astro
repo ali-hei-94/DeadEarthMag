@@ -1,0 +1,55 @@
+---
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import Hero from '../../components/home/Hero.astro';
+import Latest from '../../components/home/Latest.astro';
+import { getLocale, isLocale, locales, localizedPath, t, type Locale } from '../../lib/i18n';
+import { site } from '../../lib/site';
+import { coverSizes, getHeroManifest, MOBILE_QUERY, srcset } from '../../lib/hero';
+
+export function getStaticPaths() {
+  return locales.map((lang) => ({ params: { lang } }));
+}
+
+const locale = getLocale(Astro.params.lang);
+if (!isLocale(Astro.params.lang ?? '')) {
+  return Astro.redirect('/en/');
+}
+
+const dict = t(locale as Locale);
+
+const manifest = getHeroManifest();
+const first = manifest.scenes[0];
+const firstDesktop = manifest.variants[first.desktop];
+const firstMobile = first.mobile ? manifest.variants[first.mobile] : null;
+---
+
+<BaseLayout locale={locale} title={dict.meta.homeTitle} description={dict.meta.homeDescription} bleed overlayHeader>
+  <Fragment slot="head">
+    {
+      firstMobile && (
+        <link
+          rel="preload"
+          as="image"
+          type="image/avif"
+          media={MOBILE_QUERY}
+          imagesrcset={srcset(firstMobile.images.avif)}
+          imagesizes={coverSizes(firstMobile.aspect)}
+          fetchpriority="high"
+        />
+      )
+    }
+    <link
+      rel="preload"
+      as="image"
+      type="image/avif"
+      media={firstMobile ? '(min-width: 768px)' : undefined}
+      imagesrcset={srcset(firstDesktop.images.avif)}
+      imagesizes={coverSizes(firstDesktop.aspect)}
+      fetchpriority="high"
+    />
+  </Fragment>
+
+  <Hero locale={locale as Locale} />
+  <Latest locale={locale as Locale} />
+</BaseLayout>
+

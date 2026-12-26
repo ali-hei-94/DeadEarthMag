@@ -1,0 +1,15 @@
+---
+import ArticlePage from '../../../../components/ArticlePage.astro';
+import { articleRoutes } from '../../../../lib/articles';
+
+export function getStaticPaths() {
+  return articleRoutes('blog').map((route) => ({
+    params: { lang: route.lang, slug: route.slug },
+    props: { route },
+  }));
+}
+
+const { route } = Astro.props;
+---
+
+<ArticlePage route={route} />

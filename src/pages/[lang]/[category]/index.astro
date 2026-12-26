@@ -1,0 +1,32 @@
+---
+import FeedPage from '../../../components/FeedPage.astro';
+import { getLocale, isLocale, locales, t, type Locale } from '../../../lib/i18n';
+import { categorySlugs } from '../../../lib/site';
+
+export function getStaticPaths() {
+  return locales.flatMap((lang) =>
+    categorySlugs.map((category) => ({
+      params: { lang, category },
+    })),
+  );
+}
+
+const locale = getLocale(Astro.params.lang);
+const category = Astro.params.category ?? '';
+
+if (!isLocale(Astro.params.lang ?? '') || !categorySlugs.includes(category)) {
+  return Astro.redirect(`/${locale}/`);
+}
+
+const dict = t(locale as Locale);
+const navKey = category as keyof typeof dict.nav;
+---
+
+<FeedPage
+  locale={locale as Locale}
+  slug={category}
+  title={`${dict.nav[navKey]} — ${dict.meta.siteName}`}
+  heading={dict.nav[navKey]}
+  lead={dict.meta.tagline}
+  empty={dict.category.empty}
+/>

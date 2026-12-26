@@ -1,0 +1,108 @@
+---
+import PageContent from '../../../components/PageContent.astro';
+import Reactions from '../../../components/Reactions.astro';
+import { getLocale, isLocale, locales, localizedPath, t } from '../../../lib/i18n';
+import { factsFor, SLOTS } from '../../../lib/facts';
+
+export function getStaticPaths() {
+  return locales.map((lang) => ({ params: { lang } }));
+}
+
+const locale = getLocale(Astro.params.lang);
+if (!isLocale(Astro.params.lang ?? '')) {
+  return Astro.redirect('/en/');
+}
+const pg = t(locale).pages;
+const num = new Intl.NumberFormat(locale, { useGrouping: false });
+const date = new Intl.DateTimeFormat(locale, { day: 'numeric', month: 'long', year: 'numeric', calendar: 'gregory', timeZone: 'UTC' });
+
+/* three sections, as on the FAQ page: Up, Ground, Down. In each one the newest fact is first; the number counts the facts of that section from the first one. */
+const titles = { top: pg.factsTop, middle: pg.factsMiddle, bottom: pg.factsBottom };
+const all = factsFor(locale);
+const sections = SLOTS.map((slot) => {
+  const facts = all.filter((f) => f.slot === slot);
+  return { id: slot, title: titles[slot], facts: facts.map((f, i) => ({ ...f, n: facts.length - i })) };
+}).filter((s) => s.facts.length);
+---
+
+<PageContent locale={locale} slug="facts" kind="facts" toc={sections.map((s) => ({ id: s.id, title: s.title }))} metaLine={pg.factsCount.replace('{n}', num.format(all.length))}>
+  <Fragment slot="before">
+    <div class="pg-facts" data-facts>
+      <div class="pg-faqs__find">
+        <label for="facts-find">{pg.factsSearchLabel}</label>
+        <input id="facts-find" type="search" placeholder={pg.factsSearchPh} autocomplete="off" data-facts-find />
+      </div>
+      {
+        sections.map((s) => (
+          <section class="pg-faq pg-faq--group pg-facts__group" id={s.id} aria-labelledby={`${s.id}-title`} data-facts-group>
+            <h2 id={`${s.id}-title`}>{s.title}</h2>
+            {s.facts.map((f) => (
+              <details id={`${s.id}-${f.n}`} class="pg-fact" data-fact>
+                <summary>
+                  <span class="pg-fact__n">{num.format(f.n)}:</span> {f.title} <time datetime={f.day}>({date.format(f.publishAt)})</time>
+                </summary>
+                <p class="pg-fact__text">{f.text}</p>
+                {f.source && (
+                  <p class="pg-fact__source">
+                    {pg.factsSource}: <a href={f.source} rel="noopener noreferrer" target="_blank">{f.sourceName || f.source}</a>
+                  </p>
+                )}
+                <Reactions locale={locale} item={`${localizedPath(locale, 'facts')}#${f.day}`} compact />
+              </details>
+            ))}
+          </section>
+        ))
+      }
+      <p class="pg-faqs__none" data-facts-none hidden>{pg.factsNoMatch}</p>
+    </div>
+  </Fragment>
+</PageContent>
+
+<script>
+  /* The search box hides the facts that do not hold the typed words. Without it every fact just stays where it is. */
+  const root = document.querySelector<HTMLElement>('[data-facts]');
+  if (root) {
+    const field = root.querySelector<HTMLInputElement>('[data-facts-find]')!;
+    const none = root.querySelector<HTMLElement>('[data-facts-none]')!;
+    const groups = [...root.querySelectorAll<HTMLElement>('[data-facts-group]')];
+    const items = [...root.querySelectorAll<HTMLDetailsElement>('[data-fact]')];
+
+    /* lower case, without accents and Arabic marks, with the letters Persian and Arabic write differently made the same */
+    const plain = (s: string) =>
+      s
+        .toLowerCase()
+        .normalize('NFKD')
+        .replace(/[ً-ٰٟـ̀-ͯ]/g, '')
+        .replace(/[يى]/g, 'ی')
+        .replace(/ك/g, 'ک')
+        .replace(/ة/g, 'ه')
+        .replace(/[أإآٱ]/g, 'ا')
+        .replace(/ؤ/g, 'و')
+        .replace(/[‌‍]/g, ' ')
+        .replace(/\s+/g, ' ')
+        .trim();
+    /* the words of the title, the text and the source (not the like and dislike buttons) */
+    const texts = items.map((d) => plain([...d.querySelectorAll('summary, .pg-fact__text, .pg-fact__source')].map((e) => e.textContent ?? '').join(' ')));
+
+    /* a link to one fact opens it */
+    const openHash = () => {
+      const d = location.hash ? document.getElementById(decodeURIComponent(location.hash.slice(1))) : null;
+      if (d instanceof HTMLDetailsElement) d.open = true;
+    };
+    openHash();
+    addEventListener('hashchange', openHash);
+
+    field.addEventListener('input', () => {
+      const words = plain(field.value).split(' ').filter(Boolean);
+      let shown = 0;
+      items.forEach((d, i) => {
+        const hit = words.every((w) => texts[i].includes(w));
+        d.hidden = !hit;
+        d.open = words.length > 0 && hit;
+        if (hit) shown++;
+      });
+      groups.forEach((g) => (g.hidden = !g.querySelector('[data-fact]:not([hidden])')));
+      none.hidden = shown > 0;
+    });
+  }
+</script>

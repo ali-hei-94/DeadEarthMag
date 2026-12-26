@@ -1,0 +1,263 @@
+---
+import Header from '../components/Header.astro';
+import Footer from '../components/Footer.astro';
+import { getDirection, locales, localizedPath, type Locale, t } from '../lib/i18n';
+import { site } from '../lib/site';
+import '../styles/global.css';
+import '../styles/wipe.css';
+
+interface Props {
+  locale: Locale;
+  title?: string;
+  description?: string;
+  path?: string;
+  /** Full-bleed main area (no centred content container). */
+  bleed?: boolean;
+  /** Header floats over the first section and turns solid after it. */
+  overlayHeader?: boolean;
+  /** Picture for link previews (a path on this site). */
+  image?: string;
+  /** "website" (default) or "article". */
+  ogType?: string;
+  /** Extra structured data of the page (schema.org objects). */
+  schema?: Record<string, unknown>[];
+  /** ask search engines to leave the page out (an article shown in another language than its own) */
+  noindex?: boolean;
+  /** the language whose page is the "real" one, when this page only repeats it */
+  canonicalLocale?: Locale;
+  /** the languages the page really exists in (default: all); only these get a language link */
+  alternates?: Locale[];
+}
+
+const { locale, title, description, path = '', bleed = false, overlayHeader = false, image = '/assets/pages/earth-green-1600.webp', ogType = 'website', schema = [], noindex = false, canonicalLocale, alternates } = Astro.props;
+const dict = t(locale);
+const dir = getDirection(locale);
+const pageTitle = title ?? dict.meta.homeTitle;
+const pageDescription = description ?? dict.meta.homeDescription;
+const canonicalPath = localizedPath(canonicalLocale ?? locale, path);
+const twins = alternates ?? locales;
+const canonicalUrl = new URL(canonicalPath, Astro.site ?? site.url).href;
+const origin = (Astro.site ?? new URL(site.url)).origin;
+const imageUrl = new URL(image, origin).href;
+const ogLocale = { en: 'en_US', fa: 'fa_IR', ar: 'ar_AR' }[locale];
+/* what search engines read about the site itself, on every page */
+const graph = [
+  {
+    '@type': ['Organization', 'NewsMediaOrganization'],
+    '@id': origin + '/#organization',
+    name: site.fullName,
+    alternateName: [site.name, 'Dead Earth', 'Dead Earth Magazine', site.domain],
+    description: dict.meta.homeDescription,
+    url: origin + '/',
+    logo: { '@type': 'ImageObject', url: origin + '/icon-512.png', width: 512, height: 512 },
+    image: origin + '/icon-512.png',
+    email: site.email.contact,
+    knowsLanguage: ['en', 'fa', 'ar'],
+    publishingPrinciples: origin + localizedPath(locale, 'about'),
+    ethicsPolicy: origin + localizedPath(locale, 'disclaimer'),
+    correctionsPolicy: origin + localizedPath(locale, 'about/corrections'),
+    contactPoint: { '@type': 'ContactPoint', contactType: 'editorial', email: site.email.contact, availableLanguage: ['English', 'Persian', 'Arabic'] },
+    sameAs: [...new Set([...Object.values(site.social).filter((v): v is string => typeof v === 'string'), ...Object.values(site.social.telegramByLang)])],
+  },
+  {
+    '@type': 'WebSite',
+    '@id': origin + '/#website',
+    url: origin + '/',
+    name: site.fullName,
+    alternateName: [site.name, 'Dead Earth', site.domain],
+    description: dict.meta.homeDescription,
+    inLanguage: locale,
+    publisher: { '@id': origin + '/#organization' },
+  },
+  ...schema,
+];
+const jsonLd = JSON.stringify({ '@context': 'https://schema.org', '@graph': graph });
+const currentPath = Astro.url.pathname.endsWith('/')
+  ? Astro.url.pathname
+  : `${Astro.url.pathname}/`;
+---
+
+<!doctype html>
+<html lang={locale} dir={dir}>
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="description" content={pageDescription} />
+    <meta name="theme-color" content={site.themeColor} />
+    <link rel="canonical" href={canonicalUrl} />
+    <link rel="alternate" type="application/rss+xml" title={`${site.fullName} (${locale})`} href={`/${locale}/feed.xml`} />
+    {noindex ? <meta name="robots" content="noindex, follow" /> : <meta name="robots" content="index, follow, max-image-preview:large, max-snippet:-1, max-video-preview:-1" />}
+    <meta property="og:site_name" content={site.fullName} />
+    <meta property="og:type" content={ogType} />
+    <meta property="og:title" content={pageTitle} />
+    <meta property="og:description" content={pageDescription} />
+    <meta property="og:url" content={canonicalUrl} />
+    <meta property="og:image" content={imageUrl} />
+    <meta property="og:image:alt" content={pageTitle} />
+    <meta property="og:locale" content={ogLocale} />
+    <meta name="twitter:card" content="summary_large_image" />
+    <meta name="twitter:site" content={'@' + site.social.x.split('/').pop()} />
+    <meta name="twitter:title" content={pageTitle} />
+    <meta name="twitter:description" content={pageDescription} />
+    <meta name="twitter:image" content={imageUrl} />
+    <script type="application/ld+json" set:html={jsonLd} />
+    {
+      twins.map((code) => (
+        <link
+          rel="alternate"
+          hreflang={code}
+          href={new URL(localizedPath(code, path), Astro.site ?? site.url).href}
+        />
+      ))
+    }
+    <link
+      rel="alternate"
+      hreflang="x-default"
+      href={new URL(localizedPath(twins.includes('en') ? 'en' : twins[0], path), Astro.site ?? site.url).href}
+    />
+    {
+      /* the fonts of the page's language are fetched at once, so the words never jump when a font arrives late */
+      (
+        locale === 'fa'
+          ? ['/fonts/estedad/Estedad-Regular.woff2', '/fonts/estedad/Estedad-Bold.woff2']
+          : locale === 'ar'
+            ? ['/fonts/noto-kufi-arabic/noto-kufi-arabic-400.woff2', '/fonts/noto-kufi-arabic/noto-kufi-arabic-700.woff2']
+            : []
+      )
+        .concat(['/fonts/liberation-serif/LiberationSerif-Bold.woff2', '/fonts/liberation-serif/LiberationSerif-Regular.woff2'])
+        .map((href) => <link rel="preload" as="font" type="font/woff2" href={href} crossorigin="anonymous" />)
+    }
+    <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+    <link rel="icon" href="/favicon-32.png" type="image/png" sizes="32x32" />
+    <link rel="icon" href="/favicon.ico" sizes="any" />
+    <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
+    <title>{pageTitle}</title>
+    <script is:inline>
+      (function () {
+        var d = document.documentElement;
+        d.classList.add('js');
+        try {
+          var still = matchMedia('(prefers-reduced-motion: reduce)').matches || /[?&]hero=static\b/.test(location.search);
+          if (!still) d.classList.add('de-motion');
+        } catch (e) {}
+      })();
+    </script>
+    <slot name="head" />
+  </head>
+  <body>
+    <a class="skip-link" href="#main">{dict.nav.skipToContent}</a>
+    <div class="site-shell">
+      <Header locale={locale} currentPath={currentPath} overlay={overlayHeader} />
+      <main id="main" class:list={['site-main', { 'site-main--bleed': bleed }]}>
+        <slot />
+      </main>
+      <Footer locale={locale} currentPath={currentPath} />
+    </div>
+
+    {/* The visitor counter: small requests after the page has loaded. The only cookie is set by the server (api/hit.php: de_dev, the same device code, one year). It is skipped when the browser asks not to be
+        tracked and on any address other than the real site (see api/hit.php, Privacy page). It reports: the device code (kept in this browser),
+        the site the visitor came from (only its host name, and only once), and, when the page is left, the seconds it was open and in use. */}
+    <script is:inline define:vars={{ host: new URL(origin).hostname.replace(/^www\./, '') }}>
+      (function () {
+        try {
+          if (location.hostname.replace(/^www\./, '') !== host || navigator.doNotTrack === '1' || navigator.globalPrivacyControl) return;
+          var id = '';
+          var secs = 0;
+          var sent = 0;
+          var ready = false;
+          var active = Date.now();
+          var send = function (msg) {
+            try {
+              msg.d = id;
+              navigator.sendBeacon('/api/hit.php', new Blob([JSON.stringify(msg)], { type: 'text/plain' }));
+            } catch (e) {}
+          };
+          // time on the site: seconds with the page in view and in use (a screen left alone stops counting after a minute)
+          // every page that loads is counted (robots too) as soon as it has loaded. The first real (trusted) touch, click, key, scroll
+          // or mouse move then tells the server it is a person ("h"); a page that never gets one stays a robot in the panel.
+          var touched = false;
+          var began = false;
+          var begin;
+          // the page, as the server may know it: the address path only, no query, no hash
+          var where = (location.pathname || '/').slice(0, 120);
+          var mark = function (e) {
+            active = Date.now();
+            if (!touched && e && e.isTrusted) {
+              touched = true;
+              if (ready) send({ e: 'h', l: where });
+            }
+          };
+          ['pointerdown', 'pointermove', 'keydown', 'scroll', 'touchstart', 'wheel'].forEach(function (name) {
+            addEventListener(name, mark, { passive: true, capture: true });
+          });
+          setInterval(function () {
+            if (document.visibilityState === 'visible' && Date.now() - active < 60000) secs++;
+          }, 1000);
+          var flush = function () {
+            if (!ready || secs - sent < 1) return;
+            var s = secs - sent;
+            sent = secs;
+            send({ e: 't', s: s, l: where });
+          };
+          addEventListener('visibilitychange', function () { if (document.visibilityState === 'hidden') flush(); });
+          addEventListener('pagehide', flush);
+          // the site the visitor came from, as a host name; the "/" page keeps it for us while it moves them to their language
+          var hostOf = function (url) {
+            var u = new URL(url);
+            return u.protocol === 'android-app:' ? 'app:' + u.hostname : u.hostname.replace(/^www\./, '');
+          };
+          // the way in is kept for the whole visit: the first page may be left before a person has touched it, and the page they
+          // then count on only sees our own site as the referrer
+          try {
+            var r0 = document.referrer || '';
+            if (r0 && hostOf(r0) !== host && !sessionStorage.getItem('de_ref')) sessionStorage.setItem('de_ref', r0);
+            var u0 = new URLSearchParams(location.search).get('utm_source') || '';
+            if (u0 && !sessionStorage.getItem('de_utm')) sessionStorage.setItem('de_utm', u0.slice(0, 24));
+          } catch (e) {}
+          begin = function () {
+            if (began) return;
+            began = true;
+            {
+              try {
+                // the device: a random code made once and kept in this browser (localStorage). The server only ever stores a one-way code of it.
+                try {
+                  id = localStorage.getItem('de_device') || '';
+                  if (!/^[a-f0-9]{32}$/.test(id)) {
+                    var bytes = new Uint8Array(16);
+                    crypto.getRandomValues(bytes);
+                    id = Array.prototype.map.call(bytes, function (b) { return ('0' + b.toString(16)).slice(-2); }).join('');
+                    localStorage.setItem('de_device', id);
+                  }
+                } catch (e) {
+                  id = ''; // no storage here (a private window, blocked): the server then falls back to connection and browser type
+                }
+                var ref = '';
+                try {
+                  var from = document.referrer || '';
+                  if (!from || hostOf(from) === host) from = sessionStorage.getItem('de_ref') || '';
+                  sessionStorage.removeItem('de_ref');
+                  if (from) ref = hostOf(from);
+                  if (ref === host) ref = '';
+                } catch (e) {}
+                var utm = '';
+                try { utm = new URLSearchParams(location.search).get('utm_source') || sessionStorage.getItem('de_utm') || ''; sessionStorage.removeItem('de_utm'); } catch (e) {}
+                send({ e: 'v', r: ref, u: utm.slice(0, 24), p: navigator.maxTouchPoints || 0, l: where });
+                ready = true;
+                if (touched) send({ e: 'h', l: where }); // a touch that came before the page was reported
+              } catch (e) {}
+            }
+          };
+          if (document.readyState === 'complete') begin();
+          else addEventListener('load', function () { begin(); });
+        } catch (e) {}
+      })();
+    </script>
+
+    {/* Remember language choice only after an explicit visit — never auto-redirect crawlers. */}
+    <script is:inline define:vars={{ locale }}>
+      try {
+        localStorage.setItem('deadearth-locale-last', locale);
+      } catch (_) {}
+    </script>
+  </body>
+</html>

@@ -1,0 +1,160 @@
+/*
+ * Hover on text: the fourth colour (--c-hover) wipes across the letters, from the start edge to the end:
+ * left to right in English, right to left in Persian and Arabic.
+ *
+ * The text is painted with a wide two-colour gradient (the hover colour, then the text's own colour).
+ * Moving the gradient is the wipe. The text's normal colour stays in `color`, so nothing else has to know
+ * about it. `html` in front of every selector only raises the weight over the files that style the links.
+ */
+
+:root {
+  --wipe-dir: 90deg;
+  --wipe-rest: 100% 0; /* shows the normal colour */
+  --wipe-on: 0% 0; /* shows the hover colour */
+  /* slow and even, so the colour is seen travelling across the word, in and out */
+  --wipe-time: 1100ms;
+  --wipe-ease: cubic-bezier(0.45, 0.05, 0.35, 1);
+}
+
+html[dir='rtl'] {
+  --wipe-dir: -90deg;
+  --wipe-rest: 0% 0;
+  --wipe-on: 100% 0;
+}
+
+html .lang-switcher__current span,
+html .lang-switcher__list a,
+html .site-menu__t,
+html .site-menu__foot > a,
+html .site-footer__links a,
+html .prose a,
+html .site-header__subscribe,
+html .site-logo__name,
+html .site-logo__tag {
+  background-image: linear-gradient(var(--wipe-dir), var(--c-hover) 40%, currentColor 60%);
+  background-size: 250% 100%;
+  background-position: var(--wipe-rest);
+  background-repeat: no-repeat;
+  -webkit-background-clip: text;
+  background-clip: text;
+  -webkit-text-fill-color: transparent;
+}
+
+html .lang-switcher__current span,
+html .lang-switcher__list a,
+html .site-menu__t,
+html .site-menu__foot > a,
+html .site-footer__links a,
+html .prose a,
+html .site-header__subscribe,
+html .site-logo__name,
+html .site-logo__tag {
+  transition: background-position var(--wipe-time) var(--wipe-ease);
+}
+
+/* the logo name keeps its letter-spacing motion as well */
+html .site-logo__name,
+html .site-logo__tag {
+  transition:
+    background-position var(--wipe-time) var(--wipe-ease),
+    letter-spacing var(--wipe-time) var(--wipe-ease);
+}
+
+html .lang-switcher__current:hover span,
+html .lang-switcher__current:focus-visible span,
+html .lang-switcher__list a:hover,
+html .lang-switcher__list a:focus-visible,
+html .site-menu__list a:hover .site-menu__t,
+html .site-menu__list a:focus-visible .site-menu__t,
+html .site-menu__foot > a:hover,
+html .site-menu__foot > a:focus-visible,
+html .site-footer__links a:hover,
+html .site-footer__links a:focus-visible,
+html .prose a:hover,
+html .prose a:focus-visible,
+html .site-header__subscribe:hover,
+html .site-header__subscribe:focus-visible,
+html .site-logo:hover .site-logo__name,
+html .site-logo:focus-visible .site-logo__name,
+html .site-logo:hover .site-logo__tag,
+html .site-logo:focus-visible .site-logo__tag {
+  background-position: var(--wipe-on);
+}
+
+/* the logo mark is a coloured shape cut out by a mask, so its colour wipes the same way */
+html .site-logo__mark {
+  background-image: linear-gradient(var(--wipe-dir), var(--c-hover) 40%, var(--c-cream) 60%);
+  background-color: transparent;
+  background-size: 250% 100%;
+  background-position: var(--wipe-rest);
+  background-repeat: no-repeat;
+  transition:
+    background-position var(--wipe-time) var(--wipe-ease),
+    transform 520ms var(--ease-out);
+}
+
+html .site-logo:hover .site-logo__mark,
+html .site-logo:focus-visible .site-logo__mark {
+  background-position: var(--wipe-on);
+}
+
+/*
+ * The same hover as the logo: besides the colour wipe, the letters open up a little.
+ * (Not in Persian and Arabic: joined letters must never be spaced apart. Not in running text.)
+ */
+html .lang-switcher__list a,
+html .site-menu__t,
+html .site-menu__foot > a,
+html .site-footer__links a,
+html .site-header__subscribe {
+  transition:
+    background-position var(--wipe-time) var(--wipe-ease),
+    letter-spacing var(--wipe-time) var(--wipe-ease);
+}
+
+html:not([lang='fa']):not([lang='ar']) .site-footer__links a:hover,
+html:not([lang='fa']):not([lang='ar']) .site-footer__links a:focus-visible {
+  letter-spacing: 0.09em;
+}
+
+html:not([lang='fa']):not([lang='ar']) .site-menu__foot > a:hover,
+html:not([lang='fa']):not([lang='ar']) .site-menu__foot > a:focus-visible {
+  letter-spacing: 0.22em;
+}
+
+html:not([lang='fa']):not([lang='ar']) .site-menu__list a:hover .site-menu__t,
+html:not([lang='fa']):not([lang='ar']) .site-menu__list a:focus-visible .site-menu__t {
+  letter-spacing: 0.01em;
+}
+
+html:not([lang='fa']):not([lang='ar']) .lang-switcher__list a:hover,
+html:not([lang='fa']):not([lang='ar']) .lang-switcher__list a:focus-visible {
+  letter-spacing: 0.2em;
+}
+
+html:not([lang='fa']):not([lang='ar']) .site-header__subscribe:hover,
+html:not([lang='fa']):not([lang='ar']) .site-header__subscribe:focus-visible {
+  letter-spacing: 0.19em;
+}
+
+/*
+ * Any other text link on the site (in pages, articles, forms, cards...) gets the same wipe automatically.
+ * Links that are buttons (.btn, .pg-btn), icons, boxes with their own hover (article older/newer, share) or pictures keep their own hover:
+ * the wipe clips the background to the letters, which would take away the fill of a button.
+ */
+html .site-main a:not(.btn):not(.icon-btn):not(.site-header__icon):not(.pg-btn):not(.art-pager__link):not(.art-share__btn):not(:has(img, svg, picture, video, canvas)),
+html .site-main a:not(.btn):not(.icon-btn):not(.site-header__icon):not(.pg-btn):not(.art-pager__link):not(.art-share__btn):not(:has(img, svg, picture, video, canvas)) {
+  background-image: linear-gradient(var(--wipe-dir), var(--c-hover) 40%, currentColor 60%);
+  background-size: 250% 100%;
+  background-position: var(--wipe-rest);
+  background-repeat: no-repeat;
+  -webkit-background-clip: text;
+  background-clip: text;
+  -webkit-text-fill-color: transparent;
+  transition: background-position var(--wipe-time) var(--wipe-ease);
+}
+
+html .site-main a:not(.btn):not(.icon-btn):not(.site-header__icon):not(.pg-btn):not(.art-pager__link):not(.art-share__btn):not(:has(img, svg, picture, video, canvas)):hover,
+html .site-main a:not(.btn):not(.icon-btn):not(.site-header__icon):not(.pg-btn):not(.art-pager__link):not(.art-share__btn):not(:has(img, svg, picture, video, canvas)):focus-visible {
+  background-position: var(--wipe-on);
+}

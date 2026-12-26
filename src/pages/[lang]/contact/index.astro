@@ -1,0 +1,100 @@
+---
+import PageContent from '../../../components/PageContent.astro';
+import { getLocale, isLocale, locales, localizedPath, t } from '../../../lib/i18n';
+import { site } from '../../../lib/site';
+
+export function getStaticPaths() {
+  return locales.map((lang) => ({ params: { lang } }));
+}
+
+const locale = getLocale(Astro.params.lang);
+if (!isLocale(Astro.params.lang ?? '')) {
+  return Astro.redirect('/en/');
+}
+const dict = t(locale);
+const pg = dict.pages;
+const c = dict.contact;
+const topics = Object.entries(c.topics) as [string, string][];
+const consent = pg.consent.split('{privacy}');
+const strings = JSON.stringify({ invalid: pg.invalid, needConsent: pg.needConsent, sending: pg.sending, success: c.success, error: c.error });
+---
+
+<PageContent locale={locale} slug="contact" kind="contact">
+  <Fragment slot="top">
+    <div class="pg-contact">
+      <section class="pg-formcard" aria-labelledby="cf-title">
+        <h2 id="cf-title">{pg.formTitle}</h2>
+        <form class="cf" data-contact-form novalidate>
+          <div class="cf__fields" data-cf-fields>
+            <div class="cf__row">
+              <label>
+                <span>{c.name}</span>
+                <input type="text" name="name" autocomplete="name" maxlength="120" placeholder={pg.namePh} required data-cf-name />
+              </label>
+              <label>
+                <span>{c.email}</span>
+                <input type="email" name="email" autocomplete="email" inputmode="email" dir="ltr" maxlength="254" placeholder={pg.emailPh} required data-cf-email />
+              </label>
+            </div>
+            <label>
+              <span>{c.topic}</span>
+              <select name="topic" data-cf-topic>
+                {topics.map(([value, label]) => <option value={value}>{label}</option>)}
+              </select>
+            </label>
+            <label>
+              <span>{c.message}</span>
+              <textarea name="message" maxlength="5000" placeholder={pg.messagePh} required data-cf-message></textarea>
+            </label>
+            <input type="text" name="website" class="cf__trap" tabindex="-1" autocomplete="off" aria-hidden="true" data-cf-trap />
+            <label class="cf__consent">
+              <input type="checkbox" name="consent" data-cf-consent />
+              <span>{consent[0]}<a href={localizedPath(locale, 'privacy')}>{dict.subscribe.privacy}</a>{consent[1]}</span>
+            </label>
+            <button type="submit" class="pg-btn" data-cf-submit>{c.submit}</button>
+          </div>
+          <p class="cf__msg" data-cf-msg role="status" aria-live="polite"></p>
+        </form>
+        <script type="application/json" data-cf-strings set:html={strings} />
+      </section>
+
+      <div class="pg-info">
+        <section class="pg-infocard">
+          <h3>{pg.mailTitle}</h3>
+          <p>{pg.mailText} <a href={`mailto:${site.email.contact}`}>{site.email.contact}</a></p>
+        </section>
+        <section class="pg-infocard">
+          <h3>{pg.topicsTitle}</h3>
+          <ul>
+            {topics.map(([, label]) => <li>{label}</li>)}
+          </ul>
+        </section>
+        <section class="pg-infocard">
+          <h3>{pg.replyTitle}</h3>
+          <p>{pg.replyText}</p>
+        </section>
+        <section class="pg-infocard">
+          <h3>{pg.postTitle}</h3>
+          <p>{pg.postText}</p>
+        </section>
+      </div>
+    </div>
+  </Fragment>
+  <figure class="pg-note-art">
+    <img
+      src="/assets/pages/letters-2000.webp"
+      srcset="/assets/pages/letters-900.webp 900w, /assets/pages/letters-1600.webp 1600w, /assets/pages/letters-2000.webp 2000w"
+      sizes="(max-width: 1200px) 100vw, 1120px"
+      alt={pg.noteImageAlt}
+      width="2000"
+      height="1000"
+      loading="lazy"
+      decoding="async"
+    />
+  </figure>
+</PageContent>
+
+<script>
+  import { initContact } from '../../../scripts/contact';
+  initContact();
+</script>

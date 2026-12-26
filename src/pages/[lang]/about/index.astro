@@ -1,0 +1,76 @@
+---
+import PageContent from '../../../components/PageContent.astro';
+import { getLocale, isLocale, locales, localizedPath, t } from '../../../lib/i18n';
+import { site } from '../../../lib/site';
+
+export function getStaticPaths() {
+  return locales.map((lang) => ({ params: { lang } }));
+}
+
+const locale = getLocale(Astro.params.lang);
+if (!isLocale(Astro.params.lang ?? '')) {
+  return Astro.redirect('/en/');
+}
+const dict = t(locale);
+const pg = dict.pages;
+const num = new Intl.NumberFormat(locale, { useGrouping: false });
+const stats = [
+  { n: 5, label: pg.stat1 },
+  { n: 3, label: pg.stat2 },
+  { n: 5, label: pg.stat3 },
+  { n: 1, label: pg.stat4 },
+];
+const desc = {
+  intelligence: pg.catIntelligence,
+  decentralized: pg.catDecentralized,
+  sustainability: pg.catSustainability,
+  cosmos: pg.catCosmos,
+  robotics: pg.catRobotics,
+} as const;
+const topics = site.categories.map((c, i) => ({
+  n: num.format(i + 1).padStart(2, locale === 'en' ? '0' : ''),
+  name: dict.nav[c.id as keyof typeof desc],
+  text: desc[c.id as keyof typeof desc],
+  href: localizedPath(locale, c.slug),
+}));
+---
+
+<PageContent locale={locale} slug="about" kind="about">
+  <Fragment slot="top">
+    <div class="pg-stats">
+      {stats.map((s) => <div><b>{num.format(s.n)}</b><span>{s.label}</span></div>)}
+    </div>
+    <section aria-labelledby="cover-title" id="cover">
+      <h2 class="pg-section-title" id="cover-title">{pg.coverTitle}</h2>
+      <p class="pg-section-lead">{pg.coverLead}</p>
+      <ul class="pg-tiles">
+        {
+          topics.map((c) => (
+            <li>
+              <a class="pg-tile" href={c.href}>
+                <b>{c.n}</b>
+                <h3>{c.name}</h3>
+                <p>{c.text}</p>
+                <span>{pg.explore}</span>
+              </a>
+            </li>
+          ))
+        }
+      </ul>
+    </section>
+  </Fragment>
+  <Fragment slot="after">
+    <div class="pg-cards">
+      <section class="pg-card">
+        <h3>{pg.ctaDonateTitle}</h3>
+        <p>{pg.ctaDonateText}</p>
+        <a class="pg-btn" href={localizedPath(locale, 'about/donation')}>{pg.ctaDonateBtn}</a>
+      </section>
+      <section class="pg-card">
+        <h3>{pg.ctaContactTitle}</h3>
+        <p>{pg.ctaContactText}</p>
+        <a class="pg-btn pg-btn--line" href={localizedPath(locale, 'contact')}>{pg.ctaContactBtn}</a>
+      </section>
+    </div>
+  </Fragment>
+</PageContent>

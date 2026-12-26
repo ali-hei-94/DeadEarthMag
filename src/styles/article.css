@@ -1,0 +1,501 @@
+/*
+ * An article page (ArticlePage.astro). Built on the inner-page styles (pages.css) and the card styles (posts.css).
+ *   .art-cover   the picture, whole
+ *   .art-grid    the text, and beside it the Planet Impact Statement and the share buttons (under the text on a phone)
+ *   .art-pager   older / newer
+ *   .art-more    more to read
+ */
+
+.pg-hero--article {
+  min-height: min(26rem, 62svh);
+  padding-block-end: 2.6rem;
+}
+
+.pg-hero--article .pg-hero__in {
+  max-width: 46rem;
+}
+
+.pg-hero--article h1 {
+  line-height: 1.12;
+}
+
+/* a phone: the heading starts right under the bar, not at the bottom of a tall box */
+@media (max-width: 767px) {
+  .pg-hero.pg-hero--article {
+    min-height: 0;
+    padding-block: calc(var(--header-h) + 1.8rem) 1.8rem;
+  }
+}
+
+html[lang='fa'] .pg-hero--article h1,
+html[lang='ar'] .pg-hero--article h1 {
+  line-height: 1.45;
+}
+
+/* a note above the text: this translation is not ready / this text was translated by a machine */
+.art-note {
+  max-width: 44rem;
+  margin: 0 auto;
+  padding: 0.8rem 1.1rem;
+  border: 1px solid color-mix(in srgb, var(--c-sand) 55%, transparent);
+  border-radius: var(--radius-box);
+  background: color-mix(in srgb, var(--c-sand) 10%, #000);
+  color: var(--c-cream);
+  font-size: 0.95rem;
+}
+
+.pg-wrap > .art-note + .art-note {
+  margin-block-start: 0.8rem;
+}
+
+.art-note--ai {
+  border-color: var(--pg-line);
+  background: color-mix(in srgb, #000 40%, transparent);
+  color: color-mix(in srgb, var(--c-cream) 80%, transparent);
+  font-size: 0.86rem;
+}
+
+/* ------------------------------------------------------------ the picture */
+
+.art-cover {
+  width: min(100%, 58rem);
+  margin-inline: auto;
+}
+
+.art-cover img {
+  display: block;
+  width: 100%;
+  height: auto;
+  border: 1px solid var(--pg-line);
+  border-radius: var(--radius-box);
+  background: #000;
+}
+
+/* ------------------------------------------------------------ the text and what stands beside it */
+
+.art-grid {
+  display: grid;
+  grid-template-columns: minmax(0, 44rem) minmax(16rem, 21rem);
+  justify-content: center;
+  align-items: start;
+  gap: 2.5rem clamp(2rem, 4vw, 4rem);
+}
+
+.art-grid--solo {
+  grid-template-columns: minmax(0, 44rem);
+}
+
+.art-main {
+  min-width: 0;
+}
+
+.art-main .prose {
+  font-size: 1.1rem;
+}
+
+.art-main .prose > :first-child {
+  margin-block-start: 0;
+}
+
+.art-main .prose h2 {
+  position: relative;
+  margin: 3rem 0 1rem;
+  padding-block-start: 1.1rem;
+  font-size: clamp(1.3rem, 1vw + 1.05rem, 1.7rem);
+  scroll-margin-top: calc(var(--header-h) + 1rem);
+}
+
+.art-main .prose h2::before {
+  content: '';
+  position: absolute;
+  inset-block-start: 0;
+  inset-inline-start: 0;
+  width: 2.4rem;
+  height: 2px;
+  background: var(--c-sand);
+}
+
+.art-main .prose a {
+  text-decoration: underline;
+  text-decoration-color: color-mix(in srgb, var(--c-sand) 70%, transparent);
+  text-underline-offset: 0.22em;
+}
+
+.art-main .prose a:hover,
+.art-main .prose a:focus-visible {
+  color: var(--c-sand);
+}
+
+/* the closing line of a blog: a > quote */
+.art-main .prose blockquote {
+  margin: 2.4rem 0;
+  padding-inline-start: 1.3rem;
+  border-inline-start: 3px solid var(--c-sand);
+  color: var(--c-cream);
+  font-family: var(--font-serif);
+  font-size: 1.35rem;
+  line-height: 1.5;
+}
+
+html[lang='fa'] .art-main .prose blockquote,
+html[lang='ar'] .art-main .prose blockquote {
+  font-family: var(--font-body);
+  line-height: 1.9;
+}
+
+.art-main .prose blockquote p {
+  margin: 0;
+}
+
+.art-main .prose img {
+  max-width: 100%;
+  height: auto;
+  border-radius: var(--radius-box);
+}
+
+.art-side {
+  display: grid;
+  gap: 1.4rem;
+}
+
+@media (min-width: 62.01rem) {
+  .art-side {
+    position: sticky;
+    inset-block-start: calc(var(--header-h) + 1.5rem);
+  }
+
+  .art-grid--solo .art-side {
+    position: static;
+  }
+}
+
+/* ------------------------------------------------------------ the Planet Impact Statement */
+
+.art-impact {
+  padding: 1.5rem 1.5rem 1.6rem;
+  border: 1px solid color-mix(in srgb, var(--c-sand) 55%, transparent);
+  border-radius: var(--radius-box);
+  background: linear-gradient(135deg, color-mix(in srgb, var(--c-teal) 40%, #000), color-mix(in srgb, var(--c-sand) 16%, #000));
+}
+
+.art-impact h2 {
+  margin: 0 0 1rem;
+  color: var(--c-sand);
+  font-size: 0.78rem;
+  letter-spacing: 0.2em;
+  text-transform: uppercase;
+}
+
+html[lang='fa'] .art-impact h2,
+html[lang='ar'] .art-impact h2,
+html[lang='fa'] .art-share h2,
+html[lang='ar'] .art-share h2 {
+  letter-spacing: 0;
+  font-size: 1rem;
+}
+
+.art-impact__label {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  margin: 0;
+  font-size: 1.15rem;
+}
+
+/* three bars: how sure we are (certain 3, probable 2, our estimate 1) */
+.art-impact__meter {
+  display: inline-flex;
+  gap: 0.25rem;
+}
+
+.art-impact__meter i {
+  width: 1.5rem;
+  height: 0.4rem;
+  border-radius: 999px;
+  background: color-mix(in srgb, var(--c-cream) 20%, transparent);
+}
+
+.art-impact__meter i.on {
+  background: var(--c-sand);
+}
+
+.art-impact__hint {
+  margin: 0.35rem 0 0;
+  color: color-mix(in srgb, var(--c-cream) 66%, transparent);
+  font-size: 0.86rem;
+}
+
+.art-impact__notes {
+  margin: 1.1rem 0 0;
+  padding-block-start: 1.1rem;
+  border-block-start: 1px solid color-mix(in srgb, var(--c-cream) 18%, transparent);
+  color: color-mix(in srgb, var(--c-cream) 92%, transparent);
+  line-height: 1.7;
+}
+
+html[lang='fa'] .art-impact__notes,
+html[lang='ar'] .art-impact__notes {
+  line-height: 1.95;
+}
+
+/* ------------------------------------------------------------ share */
+
+.art-share h2 {
+  margin: 0 0 0.7rem;
+  color: color-mix(in srgb, var(--c-cream) 66%, transparent);
+  font-size: 0.78rem;
+  letter-spacing: 0.2em;
+  text-transform: uppercase;
+}
+
+.art-share__row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+}
+
+.art-share__btn {
+  display: inline-flex;
+  align-items: center;
+  padding: 0.5rem 0.95rem;
+  border: 1px solid var(--pg-line);
+  border-radius: var(--radius-box);
+  background: color-mix(in srgb, #000 40%, transparent);
+  color: var(--c-cream);
+  font: inherit;
+  font-size: 0.86rem;
+  text-decoration: none;
+  cursor: pointer;
+  transition:
+    border-color 280ms var(--ease-out),
+    color 280ms var(--ease-out);
+}
+
+.art-share__btn:hover,
+.art-share__btn:focus-visible {
+  border-color: var(--c-sand);
+  color: var(--c-sand);
+}
+
+/* the copy button needs a script: without one it would do nothing */
+.art-share__copy,
+.art-share__ig {
+  display: none;
+}
+
+.js .art-share__copy,
+.js .art-share__ig {
+  display: inline-flex;
+}
+
+.art-share__done {
+  margin: 0.7rem 0 0;
+  color: var(--c-sand);
+  font-size: 0.86rem;
+  overflow-wrap: anywhere;
+}
+
+/* ------------------------------------------------------------ older / newer */
+
+.art-pager {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 1rem;
+}
+
+.art-pager__link {
+  display: grid;
+  gap: 0.4rem;
+  padding: 1.1rem 1.3rem;
+  border: 1px solid var(--pg-line);
+  border-radius: var(--radius-box);
+  background: var(--pg-card);
+  color: var(--c-cream);
+  text-decoration: none;
+  transition:
+    border-color 300ms var(--ease-out),
+    background-color 300ms var(--ease-out);
+}
+
+.art-pager__link:hover,
+.art-pager__link:focus-visible {
+  border-color: color-mix(in srgb, var(--c-sand) 65%, transparent);
+  background: color-mix(in srgb, var(--c-cream) 8%, transparent);
+}
+
+.art-pager__link small {
+  color: var(--c-sand);
+  font-size: 0.74rem;
+  font-weight: 700;
+  letter-spacing: 0.18em;
+  text-transform: uppercase;
+}
+
+html[lang='fa'] .art-pager__link small,
+html[lang='ar'] .art-pager__link small {
+  letter-spacing: 0;
+  font-size: 0.88rem;
+}
+
+.art-pager__link span {
+  font-family: var(--font-serif);
+  font-size: 1.1rem;
+  font-weight: 700;
+  line-height: 1.3;
+  text-wrap: balance;
+}
+
+html[lang='fa'] .art-pager__link span,
+html[lang='ar'] .art-pager__link span {
+  font-family: var(--font-body);
+  line-height: 1.6;
+}
+
+/* older is on the start side, newer on the end side; the arrow points the way they lie */
+.art-pager__link--newer {
+  text-align: end;
+  grid-column: 2;
+}
+
+.art-pager__link--older small::before {
+  content: '\2190\00a0';
+}
+
+.art-pager__link--newer small::after {
+  content: '\00a0\2192';
+}
+
+html[dir='rtl'] .art-pager__link--older small::before {
+  content: '\2192\00a0';
+}
+
+html[dir='rtl'] .art-pager__link--newer small::after {
+  content: '\00a0\2190';
+}
+
+/* ------------------------------------------------------------ more to read */
+
+.art-more .pg-section-title {
+  margin-block-end: 1.2rem;
+}
+
+/* ------------------------------------------------------------ narrower screens */
+
+@media (max-width: 62rem) {
+  .art-grid,
+  .art-grid--solo {
+    grid-template-columns: minmax(0, 44rem);
+  }
+}
+
+@media (max-width: 36rem) {
+  .art-pager {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .art-pager__link--newer {
+    grid-column: auto;
+    text-align: start;
+  }
+
+  .art-impact {
+    padding: 1.3rem 1.2rem 1.4rem;
+  }
+}
+
+/* ------------------------------------------------------------ the video of the article (VideoEmbed.astro) */
+
+.art-video {
+  margin: 0;
+}
+
+.art-video__play,
+.art-video__frame {
+  display: block;
+  position: relative;
+  width: 100%;
+  aspect-ratio: 16 / 9;
+  border: 1px solid var(--pg-line);
+  border-radius: var(--radius-box);
+  overflow: hidden;
+  background: #000;
+}
+
+.art-video--tall .art-video__play,
+.art-video--tall .art-video__frame {
+  aspect-ratio: 9 / 16;
+  max-width: 19rem;
+  margin-inline: auto;
+}
+
+.art-video__play img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  opacity: 0.86;
+  transition: opacity 0.25s ease;
+}
+
+.art-video__play:hover img,
+.art-video__play:focus-visible img {
+  opacity: 1;
+}
+
+.art-video__play:focus-visible {
+  outline: 2px solid var(--c-sand);
+  outline-offset: 3px;
+}
+
+/* the play button: a sand disc with a dark triangle */
+.art-video__icon {
+  position: absolute;
+  inset: 50% auto auto 50%;
+  width: 4.2rem;
+  height: 4.2rem;
+  translate: -50% -50%;
+  border-radius: 50%;
+  background: var(--c-sand);
+  box-shadow: 0 0.4rem 1.6rem rgb(0 0 0 / 0.55);
+}
+
+.art-video__icon::after {
+  content: '';
+  position: absolute;
+  inset: 50% auto auto 54%;
+  translate: -50% -50%;
+  border-style: solid;
+  border-width: 0.8rem 0 0.8rem 1.35rem;
+  border-color: transparent transparent transparent #000;
+}
+
+/* the cover already carries text, so the label is only for screen readers (the link also has it as aria-label) */
+.art-video__label {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+.art-video__note {
+  margin-block-start: 0.6rem;
+  text-align: center;
+  color: color-mix(in srgb, var(--c-cream) 65%, transparent);
+  font-size: 0.8rem;
+}
+
+.art-video__note a {
+  color: var(--c-sand);
+}
+
+/* the Saturday video sits above the text, as wide as the text column */
+.pg-wrap > .art-video {
+  max-width: 44rem;
+  margin: 0 auto 2.4rem;
+}
+
+.art-video.is-playing .art-video__note {
+  display: none;
+}

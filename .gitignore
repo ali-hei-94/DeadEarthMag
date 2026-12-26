@@ -1,0 +1,56 @@
+# build output
+dist/
+# generated types
+.astro/
+
+# dependencies
+node_modules/
+
+# logs
+npm-debug.log*
+yarn-debug.log*
+yarn-error.log*
+pnpm-debug.log*
+
+# environment variables
+.env
+.env.*
+!.env.example
+!.env.deploy.example
+
+# OS / editor
+.DS_Store
+Thumbs.db
+.idea/
+.vscode/*
+!.vscode/extensions.json
+
+# temp
+tmp-fonts/
+
+# generated hero assets (npm run hero rebuilds them from assets/hero/)
+public/assets/hero/
+
+# private files of the server scripts (Telegram token, lists); never part of the project
+private/
+
+# design preview build (DEADEARTH_SAMPLE=1), never deployed
+dist-sample/
+
+# weekly PDF editions (npm run pdf:weekly)
+dist-pdf/
+
+# staged test files of scripts/deploy.mjs
+.release-cache/
+
+# finished weekly videos (rebuilt from video/audio + layouts)
+video/renders/
+
+video/node_modules/
+
+# owner footage (large media, keep your own backup)
+video/footage/*/*
+!video/footage/*/.gitkeep
+
+# YouTube API keys and tokens (never commit)
+video/secrets/

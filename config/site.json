@@ -1,0 +1,57 @@
+{
+  "name": "DeadEarth",
+  "fullName": "DeadEarth Magazine",
+  "domain": "deadearthmag.com",
+  "url": "https://deadearthmag.com",
+  "email": {
+    "contact": "Contact@deadearthmag.com"
+  },
+  "defaultAuthor": "DeadEarth Desk",
+  "defaultLocale": "en",
+  "locales": ["en", "fa", "ar"],
+  "categories": [
+    { "id": "intelligence", "slug": "intelligence" },
+    { "id": "decentralized", "slug": "decentralized" },
+    { "id": "sustainability", "slug": "sustainability" },
+    { "id": "cosmos", "slug": "cosmos" },
+    { "id": "robotics", "slug": "robotics" }
+  ],
+  "weekdayCategoryRotation": {
+    "1": "intelligence",
+    "2": "decentralized",
+    "3": "sustainability",
+    "4": "cosmos",
+    "5": "robotics"
+  },
+  "blog": {
+    "folderScheme": "iso-week",
+    "publishWeekday": 6,
+    "firstWeek": "2026-10-24"
+  },
+  "slugs": {
+    "style": "latin"
+  },
+  "social": {
+    "x": "https://x.com/deadearthmag",
+    "instagram": "https://instagram.com/deadearthmag",
+    "facebook": "https://facebook.com/deadearthmag",
+    "telegram": "https://t.me/deadearthmag",
+    "telegramByLang": {
+      "en": "https://t.me/deadearthmag",
+      "fa": "https://t.me/deadearthmag_fa",
+      "ar": "https://t.me/deadearthmag_ar"
+    },
+    "youtube": "https://youtube.com/@deadearthmag",
+    "linkedin": "https://www.linkedin.com/company/deadearthmag"
+  },
+  "newsletter": {
+    "provider": "none",
+    "providers": ["none", "brevo", "mailerlite"],
+    "doubleOptIn": true
+  },
+  "analytics": {
+    "provider": "none",
+    "providers": ["none", "plausible", "umami"]
+  },
+  "themeColor": "#000000"
+}

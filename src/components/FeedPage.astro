@@ -1,0 +1,49 @@
+---
+/**
+ * A page that lists articles: one of the five category pages, or the blog. The same black page with the teal and sand corners
+ * and one faded picture as the inner pages (pages.css), then the blocks of PostGrid.
+ */
+import BaseLayout from '../layouts/BaseLayout.astro';
+import PostGrid from './PostGrid.astro';
+import { artUrl, feedArt, pageArt } from '../lib/page-art';
+import { postsFor } from '../lib/posts';
+import { t, type Locale } from '../lib/i18n';
+import '../styles/pages.css';
+import '../styles/posts.css';
+
+interface Props {
+  locale: Locale;
+  /** the category slug, or "blog" */
+  slug: string;
+  title: string;
+  heading: string;
+  lead: string;
+  empty: string;
+}
+
+const { locale, slug, title, heading, lead, empty } = Astro.props;
+const blog = slug === 'blog';
+const posts = postsFor(locale, slug);
+const art = feedArt[slug] ?? pageArt[slug] ?? pageArt.about;
+const dict = t(locale);
+---
+
+<BaseLayout locale={locale} title={title} description={lead} path={slug} bleed image={artUrl(art, 1600)}>
+  <div class="pg-backdrop" aria-hidden="true"><i class="pg-backdrop__teal"></i><i class="pg-backdrop__sand"></i></div>
+
+  <div class={`pg pg--feed pg--${slug}`}>
+    <header class="pg-hero pg-hero--feed">
+      <figure class="pg-art" data-side={art.side} aria-hidden="true" style={`--fx:${art.fx}%;--fy:${art.fy}%;--zoom:${art.zoom}`}>
+        <img src={artUrl(art, 1600)} srcset={`${artUrl(art, 900)} 900w, ${artUrl(art, 1600)} 1600w`} sizes="(max-width: 900px) 100vw, 60vw" alt="" width="1600" height="897" loading="eager" decoding="async" />
+      </figure>
+      <div class="pg-hero__in">
+        <h1>{heading}</h1>
+        <p class="pg-lead">{lead}</p>
+      </div>
+    </header>
+
+    <div class="feed-wrap">
+      {posts.length > 0 ? <PostGrid posts={posts} locale={locale} blog={blog} /> : <p class="feed-empty">{empty}</p>}
+    </div>
+  </div>
+</BaseLayout>

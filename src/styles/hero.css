@@ -1,0 +1,679 @@
+/*
+ * Home hero. Default (no JS / reduced motion): a plain stack of full-height scenes.
+ * html.de-motion turns it into one sticky stage; src/scripts/hero draws it on a canvas.
+ */
+
+.hero {
+  --hero-bg: #000;
+  --hero-toolbar: 0px;
+  position: relative;
+  background: var(--hero-bg);
+  color: var(--c-cream);
+}
+
+@supports (height: 100lvh) {
+  .hero {
+    /* Height of the mobile browser toolbar while it is visible (0 on desktop). */
+    --hero-toolbar: calc(100lvh - 100svh);
+  }
+}
+
+/* ------------------------------------------------------------ static stack */
+
+.hero__scene {
+  position: relative;
+  display: grid;
+  min-height: 100vh;
+  min-height: 100svh;
+  overflow: hidden;
+}
+
+.hero__media,
+.hero__caption {
+  grid-area: 1 / 1;
+}
+
+.hero__media {
+  display: block;
+  position: relative;
+  min-height: inherit;
+}
+
+.hero__media img {
+  width: 100%;
+  height: 100%;
+  max-width: none;
+  object-fit: cover;
+}
+
+.hero__caption {
+  align-self: end;
+  z-index: 3;
+  max-width: 40rem;
+  margin: 0;
+  padding-inline: clamp(1.25rem, 5vw, 4.5rem);
+  padding-block: 0 clamp(2.5rem, 9vh, 5.5rem);
+  text-align: start;
+  text-shadow: 0 1px 20px rgb(0 0 0 / 0.7), 0 0 2px rgb(0 0 0 / 0.5);
+}
+
+.hero__scene::after {
+  content: '';
+  grid-area: 1 / 1;
+  z-index: 2;
+  background: linear-gradient(to top, rgb(0 0 0 / 0.7), rgb(0 0 0 / 0) 45%);
+  pointer-events: none;
+}
+
+.hero__count {
+  margin: 0 0 var(--space-2);
+  color: var(--c-cream);
+  font-size: 0.75rem;
+  font-weight: 700;
+  letter-spacing: 0.2em;
+}
+
+.hero__headline {
+  margin: 0 0 var(--space-3);
+  font-size: clamp(2rem, 3.2vw + 1rem, 3.9rem);
+  line-height: 1.05;
+  letter-spacing: -0.01em;
+  font-weight: 700;
+}
+
+html[lang='fa'] .hero__headline,
+html[lang='ar'] .hero__headline {
+  line-height: 1.35;
+  letter-spacing: 0;
+}
+
+.hero__subline {
+  margin: 0;
+  max-width: 30rem;
+  color: var(--c-cream);
+  font-size: clamp(1rem, 0.5vw + 0.9rem, 1.2rem);
+}
+
+.hero__canvas,
+.hero__shade,
+.hero__hint {
+  display: none;
+}
+
+.hero__skip {
+  position: absolute;
+  inset-inline-end: var(--space-4);
+  top: calc(var(--header-h) + var(--space-3));
+  z-index: 5;
+  padding: var(--space-2) var(--space-4);
+  border-radius: var(--radius-box);
+  background: var(--c-teal);
+  color: var(--c-cream);
+  font-size: 0.875rem;
+  font-weight: 700;
+  text-decoration: none;
+  transform: translateY(-300%);
+  opacity: 0;
+}
+
+.hero__skip:focus-visible {
+  transform: none;
+  opacity: 1;
+}
+
+/* Reduced-motion stack: simple fades as each scene enters (opacity only). */
+.hero--static .hero__scene {
+  opacity: 0;
+  transition: opacity 900ms ease;
+}
+
+.hero--static .hero__scene.is-visible {
+  opacity: 1;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html .hero.hero--static .hero__scene {
+    transition-duration: 900ms !important;
+  }
+}
+
+/* ------------------------------------------------------------ scroll-driven stage */
+
+html.de-smooth {
+  scroll-behavior: auto;
+}
+
+html.de-motion .hero__track {
+  position: relative;
+  /* TOTAL_VH in timeline.ts plus one screen */
+  height: 625vh;
+  height: 625lvh;
+}
+
+html.de-motion .hero__stage {
+  position: sticky;
+  top: 0;
+  height: 100vh;
+  height: 100lvh;
+  overflow: hidden;
+  isolation: isolate;
+  contain: layout paint size;
+  background: var(--hero-bg);
+}
+
+html.de-motion .hero__scene {
+  position: absolute;
+  inset: 0;
+  display: block;
+  min-height: 0;
+  overflow: visible;
+}
+
+html.de-motion .hero__scene::after {
+  content: none;
+}
+
+/* The first picture is the poster until the canvas takes over; the others only exist for the CSS fallback. */
+html.de-motion .hero__media {
+  position: absolute;
+  inset: 0;
+  z-index: 0;
+  min-height: 0;
+  transform-origin: 50% 50%;
+}
+
+html.de-motion .hero__scene:not([data-scene='1']) .hero__media {
+  display: none;
+}
+
+html.de-motion .hero--css .hero__scene:not([data-scene='1']) .hero__media {
+  display: block;
+  opacity: 0;
+  visibility: hidden;
+}
+
+html.de-motion .hero--css .hero__media {
+  will-change: transform, opacity;
+}
+
+html.de-motion .hero--gl .hero__media {
+  visibility: hidden;
+  transition: visibility 0s linear 700ms;
+}
+
+html.de-motion .hero__caption {
+  position: absolute;
+  inset-inline: 0;
+  bottom: calc(clamp(2.5rem, 10vh, 6rem) + var(--hero-toolbar));
+  padding-block: 0;
+  opacity: 0;
+  visibility: hidden;
+  will-change: opacity, transform;
+}
+
+html.de-motion .hero__scene[data-scene='1'] .hero__caption {
+  opacity: 1;
+  visibility: visible;
+}
+
+html.de-motion .hero__canvas {
+  display: block;
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  width: 100%;
+  height: 100%;
+  opacity: 0;
+  transition: opacity 500ms ease;
+  pointer-events: none;
+}
+
+html.de-motion .hero--gl .hero__canvas {
+  opacity: 1;
+}
+
+/* Only a whisper of shade so the header and the captions stay readable; the pictures stay the pictures. */
+html.de-motion .hero__shade {
+  display: block;
+  position: absolute;
+  inset: 0;
+  z-index: 2;
+  pointer-events: none;
+  background:
+    linear-gradient(to bottom, rgb(0 0 0 / 0.45), rgb(0 0 0 / 0) 9rem),
+    linear-gradient(to top, rgb(0 0 0 / 0.55), rgb(0 0 0 / 0) 38%);
+}
+
+/* At the end of the story the bottom of the picture fades into the black of the footer, so there is no edge between them. */
+html.de-motion .hero__stage::after {
+  content: '';
+  position: absolute;
+  inset: auto 0 0;
+  z-index: 2;
+  height: clamp(8rem, 26vh, 16rem);
+  pointer-events: none;
+  opacity: var(--hero-end, 0);
+  background: linear-gradient(
+    to top,
+    #000 0%,
+    rgb(0 0 0 / 0.94) 14%,
+    rgb(0 0 0 / 0.78) 30%,
+    rgb(0 0 0 / 0.5) 50%,
+    rgb(0 0 0 / 0.24) 70%,
+    rgb(0 0 0 / 0.07) 88%,
+    rgb(0 0 0 / 0) 100%
+  );
+}
+
+html.de-motion .hero__hint {
+  display: flex;
+  position: absolute;
+  inset-inline: 0;
+  bottom: calc(var(--space-5) + var(--hero-toolbar));
+  z-index: 3;
+  flex-direction: column;
+  align-items: center;
+  gap: var(--space-2);
+  color: color-mix(in srgb, var(--c-cream) 94%, transparent);
+  font-size: 0.75rem;
+  font-weight: 700;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+  pointer-events: none;
+}
+
+html[lang='fa'].de-motion .hero__hint,
+html[lang='ar'].de-motion .hero__hint {
+  letter-spacing: 0;
+  font-size: 0.875rem;
+}
+
+.hero__hint i {
+  position: relative;
+  width: 1px;
+  height: 2.5rem;
+  overflow: hidden;
+  background: color-mix(in srgb, var(--c-cream) 22%, transparent);
+}
+
+.hero__hint i::after {
+  content: '';
+  position: absolute;
+  inset-inline: 0;
+  top: 0;
+  height: 40%;
+  background: var(--c-cream);
+  animation: hero-hint 1.8s cubic-bezier(0.6, 0, 0.3, 1) infinite;
+}
+
+@keyframes hero-hint {
+  from {
+    transform: translateY(-100%);
+  }
+  to {
+    transform: translateY(260%);
+  }
+}
+
+html.de-motion .hero__skip {
+  inset-inline-end: var(--space-4);
+  top: auto;
+  bottom: calc(var(--space-5) + var(--hero-toolbar));
+  padding: var(--space-2) var(--space-3);
+  background: transparent;
+  border: 0;
+  transform: none;
+  opacity: 0.6;
+  font-size: 0.75rem;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: var(--c-cream);
+}
+
+html.de-motion .hero__skip:hover,
+html.de-motion .hero__skip:focus-visible {
+  opacity: 1;
+}
+
+/*
+ * The words of a scene. In motion mode the headline and its details sit side by side (the details in front of the headline,
+ * not under it) and are typed (typing.ts): the full text is laid out invisibly (.hero__ghost) so nothing shifts while the
+ * letters appear, and the typed copy (.hero__typed) is drawn over it with a caret after the last letter.
+ */
+html.de-motion .hero__caption {
+  max-width: none;
+}
+
+html.de-motion .hero__count {
+  display: flex;
+  align-items: center;
+  gap: 0.85rem;
+  margin-block-end: var(--space-3);
+}
+
+html.de-motion .hero__count::before {
+  content: '';
+  width: 2.4rem;
+  height: 1px;
+  background: currentColor;
+  opacity: 0.7;
+}
+
+/* one row: the headline, a short horizontal line, and the details in one line, all sitting on the same baseline (their bottoms line up) */
+html.de-motion .hero__copy {
+  display: flex;
+  flex-wrap: nowrap;
+  align-items: baseline;
+  gap: 0 1.1rem;
+}
+
+html.de-motion .hero__headline {
+  flex: 0 0 auto;
+  margin: 0;
+  font-size: clamp(2rem, 2.1vw + 0.9rem, 3.5rem);
+}
+
+/* an empty box has its bottom edge as its baseline, so with align-items: baseline the line lies on the baseline of the words */
+html.de-motion .hero__rule {
+  flex: none;
+  width: 2.6rem;
+  height: 1px;
+  background: color-mix(in srgb, var(--c-cream) 60%, transparent);
+}
+
+html.de-motion .hero__subline {
+  flex: 0 1 auto;
+  margin: 0;
+  max-width: none;
+  white-space: nowrap;
+  font-size: clamp(0.98rem, 0.3vw + 0.9rem, 1.12rem);
+  line-height: 1.6;
+}
+
+/* the details do not fit in one line even at the smallest size (main.ts, fitWords): they take two */
+html.de-motion .hero__copy.is-wrapped .hero__subline {
+  white-space: normal;
+  max-width: 30rem;
+}
+
+html[lang='fa'].de-motion .hero__subline,
+html[lang='ar'].de-motion .hero__subline {
+  line-height: 1.85;
+}
+
+.hero--typing .hero__headline,
+.hero--typing .hero__subline {
+  position: relative;
+}
+
+.hero--typing .hero__ghost {
+  color: transparent;
+  text-shadow: none;
+}
+
+.hero--typing .hero__typed {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+}
+
+.hero__caret {
+  display: none;
+  position: relative;
+  width: 0;
+  height: 0.9em;
+  vertical-align: -0.08em;
+}
+
+.hero__caret.is-on {
+  display: inline-block;
+}
+
+.hero__caret::before {
+  content: '';
+  position: absolute;
+  inset-block: 0;
+  inset-inline-start: 0.12em;
+  width: 2px;
+  background: var(--c-cream);
+  animation: hero-caret 0.9s steps(1) infinite;
+}
+
+@keyframes hero-caret {
+  50% {
+    opacity: 0;
+  }
+}
+
+/* the sound button: a quiet icon in the corner, with a word above it until the browser lets the page make sound */
+.hero__sound[hidden] {
+  display: none;
+}
+
+html.de-motion .hero__sound {
+  position: absolute;
+  z-index: 4;
+  inset-inline-end: clamp(1.25rem, 3.2vw, 2.75rem);
+  bottom: calc(clamp(2.5rem, 10vh, 6rem) + var(--hero-toolbar));
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  padding: 0.55rem;
+  border: 1px solid color-mix(in srgb, var(--c-cream) 30%, transparent);
+  border-radius: var(--radius-box);
+  background: rgb(0 0 0 / 0.18);
+  color: var(--c-cream);
+  cursor: pointer;
+  transition:
+    color 300ms var(--ease-out),
+    border-color 300ms var(--ease-out);
+}
+
+html.de-motion .hero__sound:hover,
+html.de-motion .hero__sound:focus-visible {
+  color: var(--c-hover);
+  border-color: currentColor;
+}
+
+.hero__sound svg {
+  display: block;
+}
+
+.hero__sound-off {
+  opacity: 0;
+}
+
+.hero__sound.is-off .hero__sound-off {
+  opacity: 1;
+}
+
+.hero__sound.is-off .hero__sound-wave {
+  opacity: 0;
+}
+
+.hero__sound-hint {
+  display: none;
+  position: absolute;
+  inset-inline-end: 0;
+  bottom: calc(100% + 0.55rem);
+  padding: 0.4rem 0.6rem;
+  border-radius: var(--radius-box);
+  background: rgb(0 0 0 / 0.55);
+  font-size: 0.7rem;
+  font-weight: 700;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  white-space: nowrap;
+}
+
+html[lang='fa'] .hero__sound-hint,
+html[lang='ar'] .hero__sound-hint {
+  letter-spacing: 0;
+  font-size: 0.85rem;
+}
+
+.hero__sound.is-locked .hero__sound-hint {
+  display: block;
+}
+
+.hero__sound.is-locked svg {
+  animation: hero-sound-pulse 1.8s ease-in-out infinite;
+}
+
+@keyframes hero-sound-pulse {
+  50% {
+    opacity: 0.45;
+  }
+}
+
+@media (max-width: 999px) {
+  html.de-motion .hero__copy {
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 0.7rem;
+  }
+
+  html.de-motion .hero__rule {
+    width: 2.2rem;
+  }
+
+  html.de-motion .hero__subline {
+    flex: none;
+    white-space: normal;
+    max-width: 32rem;
+  }
+}
+
+@media (max-width: 767px) {
+  /* pinned under the menu icon for the whole page (main.ts moves the button out of the stage and sets --sound-x and --sound-y) */
+  html.de-motion .hero__sound {
+    position: fixed;
+    z-index: calc(var(--z-header) - 1);
+    bottom: auto;
+    top: var(--sound-y, calc(var(--header-h) + 0.25rem));
+    left: var(--sound-x, calc(100% - 2rem));
+    right: auto;
+    /* the box is as wide as the lines of the menu icon (1.35rem); the touch area is larger than it looks */
+    box-sizing: border-box;
+    justify-content: center;
+    gap: 0;
+    width: var(--sound-size, 1.35rem);
+    height: var(--sound-size, 1.35rem);
+    padding: 0;
+  }
+
+  html.de-motion .hero__sound svg {
+    width: 82%;
+    height: 82%;
+  }
+
+  html.de-motion .hero__sound::after {
+    content: '';
+    position: absolute;
+    inset: -0.7rem;
+  }
+
+  .hero__sound-hint {
+    bottom: auto;
+    top: calc(100% + 0.55rem);
+  }
+}
+
+/*
+ * The poster must frame the planet exactly like the canvas does (the whole planet, as large as fits),
+ * so nothing jumps when the canvas takes over. Same formula as planetScale() in the renderer:
+ * picture aspect 1.784, planet centre x 0.505, planet radius 0.255.
+ */
+html.de-motion .hero__scene[data-scene='1'],
+html.de-motion .hero__scene[data-scene='6'] {
+  background: #000;
+}
+
+.hero__tiny {
+  display: none;
+}
+
+html.de-motion .hero__tiny {
+  display: block;
+  --ps: min(max(100%, 178.4lvh), 176.5%, 160.8lvh);
+  position: absolute;
+  z-index: 0;
+  width: var(--ps);
+  height: auto;
+  aspect-ratio: 1.7841;
+  object-fit: fill;
+  max-width: none;
+  left: calc(50% - 0.505 * var(--ps));
+  top: 50%;
+  transform: translateY(-50%);
+  pointer-events: none;
+}
+
+html.de-motion .hero--gl .hero__tiny {
+  visibility: hidden;
+  transition: visibility 0s linear 700ms;
+}
+
+html.de-motion .hero__scene[data-scene='1'] .hero__media img,
+html.de-motion .hero__scene[data-scene='6'] .hero__media img {
+  --ps: min(max(100%, 178.4lvh), 176.5%, 160.8lvh);
+  position: absolute;
+  width: var(--ps);
+  height: auto;
+  max-width: none;
+  left: calc(50% - 0.505 * var(--ps));
+  top: 50%;
+  object-fit: fill;
+  transform: translateY(-50%);
+}
+
+@media (max-width: 767px) {
+  html.de-motion .hero__caption {
+    bottom: calc(5rem + var(--hero-toolbar));
+  }
+
+  html.de-motion .hero__hint span {
+    display: none;
+  }
+}
+
+/* the next scene is still arriving (its clip is downloading): the page waits on this scene and says so, with how far the download is */
+.hero__loading {
+  display: none;
+}
+
+html.de-motion .hero--waiting .hero__loading {
+  position: absolute;
+  inset-inline: 0;
+  bottom: calc(1.1rem + var(--hero-toolbar));
+  z-index: 6;
+  display: grid;
+  justify-items: center;
+  gap: 0.45rem;
+  pointer-events: none;
+  color: var(--c-cream);
+  font-size: 0.78rem;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+
+html[lang='fa'] .hero__loading,
+html[lang='ar'] .hero__loading {
+  letter-spacing: 0;
+  text-transform: none;
+}
+
+.hero__loading i {
+  display: block;
+  width: min(14rem, 60vw);
+  height: 2px;
+  background: color-mix(in srgb, var(--c-cream) 25%, transparent);
+  overflow: hidden;
+}
+
+.hero__loading b {
+  display: block;
+  height: 100%;
+  background: var(--c-cream);
+  transition: width 400ms ease;
+}

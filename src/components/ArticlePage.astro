@@ -1,0 +1,305 @@
+---
+/**
+ * One article: a news story (Monday to Friday) or the Saturday blog. The same black page with the teal and sand corners as the
+ * topic pages, then: the title and the facts of the article, its picture whole, the text, the Planet Impact Statement beside
+ * it (under it on a phone), share buttons, two calls to action, older/newer, and more to read.
+ * What the page shows and in which language is decided by src/lib/articles.ts.
+ */
+import BaseLayout from '../layouts/BaseLayout.astro';
+import Comments from './Comments.astro';
+import Reactions from './Reactions.astro';
+import Panels from './Panels.astro';
+import VideoEmbed from './VideoEmbed.astro';
+import videos from '../../config/youtube-videos.json';
+import { postFiles } from '../lib/posts';
+import { panelStories } from '../lib/panel-stories';
+import { loadArticle, neighbours, related, type ArticleRoute } from '../lib/articles';
+import { artUrl, pageArt } from '../lib/page-art';
+import { getDirection, localizedPath, t } from '../lib/i18n';
+import { site } from '../lib/site';
+import '../styles/prose.css';
+import '../styles/pages.css';
+import '../styles/posts.css';
+import '../styles/article.css';
+
+interface Props {
+  route: ArticleRoute;
+}
+
+const { route } = Astro.props;
+const locale = route.lang;
+const blog = route.kind === 'blog';
+const article = loadArticle(route.from, route.kind, route.category, route.slug);
+if (!article) throw new Error(`No article ${route.kind}/${route.category}/${route.slug} in ${route.from}`);
+
+const { post, extras, Content, html } = article;
+const dict = t(locale);
+const pg = dict.pages;
+const a = dict.article;
+const fallback = route.from !== locale;
+const aiNote = !fallback && extras.translationStatus === 'ai';
+const topic = blog ? 'blog' : route.category;
+const topicName = blog ? dict.blog.title : dict.nav[topic as keyof typeof dict.nav];
+const path = `${topic}/${route.slug}`;
+const art = pageArt[topic] ?? pageArt.about;
+const origin = (Astro.site ?? new URL(site.url)).origin;
+const url = origin + localizedPath(locale, path);
+const image = post.image || artUrl(art, 1600);
+
+// the words of the article are in `from`; on a page that shows another language's text, they say so
+const own = { lang: article.textLocale, dir: getDirection(article.textLocale) };
+
+const medium = new Intl.DateTimeFormat(locale, { dateStyle: 'long', calendar: 'gregory', timeZone: 'UTC' });
+const num = new Intl.NumberFormat(locale, { useGrouping: false });
+const date = medium.format(post.publishAt);
+/* the blog's own week count: the first Saturday piece is Week 1 (config/site.json, blog.firstWeek) */
+const weekNo = Math.max(1, Math.floor((Date.UTC(post.publishAt.getUTCFullYear(), post.publishAt.getUTCMonth(), post.publishAt.getUTCDate()) - Date.parse(site.blog.firstWeek)) / (7 * 86400000)) + 1);
+const weekLabel = dict.blog.weekNumber.replace('{n}', num.format(weekNo)).replace('{date}', date);
+const minutes = dict.blog.readingTime.replace('{minutes}', num.format(post.minutes));
+
+const label = ['certain', 'probable', 'estimate'].includes(extras.impactLabel) ? (extras.impactLabel as 'certain' | 'probable' | 'estimate') : null;
+const labelText = label && { certain: [a.labelCertain, a.hintCertain, 3], probable: [a.labelProbable, a.hintProbable, 2], estimate: [a.labelEstimate, a.hintEstimate, 1] }[label];
+const showImpact = !blog && label !== null && extras.impactNotes !== '';
+
+/* keywords: the article's own tags, then its category and the brand ("Earth" in the language of the page) */
+const earthWord = { en: 'Earth', fa: 'زمین', ar: 'الأرض' }[locale] ?? 'Earth';
+const keywords = [...new Set([...extras.tags, topicName, site.name, earthWord].map((k) => String(k).trim()).filter(Boolean))];
+
+const trail = [
+  { name: pg.home, href: localizedPath(locale, '') },
+  { name: topicName, href: localizedPath(locale, topic) },
+  { name: post.title, href: localizedPath(locale, path) },
+];
+const schema: Record<string, unknown>[] = [
+  {
+    '@type': blog ? 'BlogPosting' : 'NewsArticle',
+    '@id': url + '#article',
+    mainEntityOfPage: url,
+    headline: post.title,
+    description: extras.summary || undefined,
+    inLanguage: article.textLocale,
+    datePublished: post.publishAt.toISOString(),
+    dateModified: post.publishAt.toISOString(),
+    image: [new URL(image, origin).href],
+    articleSection: topicName,
+    keywords: keywords.join(', '),
+    author: extras.author && !/desk$/i.test(extras.author) ? { '@type': 'Person', name: extras.author } : { '@id': origin + '/#organization' },
+    editor: extras.supervisor ? { '@type': 'Person', name: extras.supervisor } : undefined,
+    publisher: { '@id': origin + '/#organization' },
+    isPartOf: { '@id': origin + '/#website' },
+  },
+  {
+    '@type': 'BreadcrumbList',
+    itemListElement: trail.map((c, i) => ({ '@type': 'ListItem', position: i + 1, name: c.name, item: origin + c.href })),
+  },
+];
+
+const { older, newer } = neighbours(locale, post);
+const more = related(locale, post, blog ? 2 : 3);
+const moreFiles = postFiles(locale);
+const moreStories = panelStories(
+  locale,
+  more.flatMap((m) => moreFiles.filter((f) => f.post.href === m.href)),
+);
+/* the video of this article, in the language of the text on the page (scripts/site-videos.mjs makes the list) */
+const videoIds = (videos as Record<string, Record<string, string>>)[blog ? `blog/${route.slug}` : `news/${route.category}/${route.slug}`];
+const videoId = videoIds?.[article.textLocale] ?? videoIds?.en;
+if (videoId) {
+  schema.push({
+    '@type': 'VideoObject',
+    name: post.title,
+    description: extras.summary || post.description || post.title,
+    thumbnailUrl: [origin + '/assets/video/' + videoId + '.webp'],
+    uploadDate: post.publishAt.toISOString(),
+    embedUrl: 'https://www.youtube.com/embed/' + videoId,
+    url: 'https://www.youtube.com/watch?v=' + videoId,
+    inLanguage: videoIds?.[article.textLocale] ? article.textLocale : 'en',
+    publisher: { '@id': origin + '/#organization' },
+  });
+}
+const shareText = encodeURIComponent(post.title);
+const shareUrl = encodeURIComponent(url);
+---
+
+<BaseLayout
+  locale={locale}
+  title={extras.metaTitle || `${post.title} — ${dict.meta.siteName}`}
+  description={extras.summary || post.description || dict.meta.tagline}
+  path={path}
+  bleed
+  image={image}
+  ogType="article"
+  schema={schema}
+  noindex={fallback}
+  canonicalLocale={fallback ? route.from : undefined}
+  alternates={route.available}
+>
+  <Fragment slot="head">
+    <meta name="keywords" content={keywords.join(', ')} />
+    <meta property="article:section" content={topicName} />
+    {extras.tags.map((k) => <meta property="article:tag" content={k} />)}
+  </Fragment>
+  <div class="pg-backdrop" aria-hidden="true"><i class="pg-backdrop__teal"></i><i class="pg-backdrop__sand"></i></div>
+
+  <div class={`pg pg--article pg--${topic}`}>
+    <header class="pg-hero pg-hero--article">
+      <figure class="pg-art" data-side={art.side} data-focus={extras.heroImage && extras.heroFocus ? '' : undefined} aria-hidden="true" style={extras.heroImage ? `--fx:${extras.heroFocus ? extras.heroFocus.split(/\s+/)[0] : '50%'};--fy:${extras.heroFocus ? extras.heroFocus.split(/\s+/)[1] : '60%'};--zoom:1.1` : `--fx:${art.fx}%;--fy:${art.fy}%;--zoom:${art.zoom}`}>
+        {extras.heroImage ? <img src={extras.heroImage} alt="" width="1600" height="897" loading="eager" decoding="async" /> : <img src={artUrl(art, 1600)} srcset={`${artUrl(art, 900)} 900w, ${artUrl(art, 1600)} 1600w`} sizes="(max-width: 900px) 100vw, 60vw" alt="" width="1600" height="897" loading="eager" decoding="async" />}
+      </figure>
+      <div class="pg-hero__in">
+        <nav class="pg-crumbs" aria-label={pg.breadcrumb}>
+          <ol>
+            {trail.map((c, i) => <li>{i < trail.length - 1 ? <a href={c.href}>{c.name}</a> : <span aria-current="page" {...own}>{c.name}</span>}</li>)}
+          </ol>
+        </nav>
+        <p class="pg-kicker">{topicName}</p>
+        <h1 {...own}>{post.title}</h1>
+        {extras.summary && <p class="pg-lead" {...own}>{extras.summary}</p>}
+        <ul class="pg-meta">
+          <li>{blog ? weekLabel : <time datetime={post.publishAt.toISOString()}>{date}</time>}</li>
+          <li>{minutes}</li>
+          {extras.author && <li>{a.by} <span {...own}>{extras.author}</span></li>}
+          {extras.supervisor && <li>{a.supervisedBy} <span {...own}>{extras.supervisor}</span></li>}
+          {aiNote && <li class="pg-meta__ai">{a.aiTranslated}</li>}
+        </ul>
+      </div>
+    </header>
+
+    <div class="pg-wrap">
+      {fallback && <p class="art-note" role="note">{a.fallbackNotice}</p>}
+
+      {
+        post.image && (
+          <figure class="art-cover">
+            <img src={post.image} alt={extras.imageAlt} width="1600" height="900" loading="eager" fetchpriority="high" decoding="async" />
+          </figure>
+        )
+      }
+
+      {videoId && blog && <VideoEmbed id={videoId} title={post.title} watch={a.watchVideo} open={a.watchOnYouTube} note={a.videoNote} />}
+
+      <div class:list={['art-grid', { 'art-grid--solo': !showImpact }]}>
+        <article class="art-main">
+          <div class="prose" {...own}>
+            {Content ? <Content /> : <Fragment set:html={html} />}
+          </div>
+          {!fallback && <Reactions locale={locale} item={localizedPath(locale, path)} />}
+        </article>
+
+        <aside class="art-side">
+          {videoId && !blog && <VideoEmbed id={videoId} title={post.title} watch={a.watchVideo} open={a.watchOnYouTube} note={a.videoNote} tall />}
+
+          {
+            showImpact && labelText && (
+              <section class={`art-impact art-impact--${label}`} aria-labelledby="art-impact-title">
+                <h2 id="art-impact-title">{a.impactHeading}</h2>
+                <p class="art-impact__label">
+                  <span class="art-impact__meter" role="img" aria-label={`${labelText[0]}: ${labelText[1]}`}>
+                    {[1, 2, 3].map((n) => <i class:list={[{ on: n <= (labelText[2] as number) }]}></i>)}
+                  </span>
+                  <b>{labelText[0]}</b>
+                </p>
+                <p class="art-impact__hint">{labelText[1]}</p>
+                <p class="art-impact__notes" {...own}>{extras.impactNotes}</p>
+              </section>
+            )
+          }
+
+          <section class="art-share" aria-label={a.share}>
+            <h2>{a.share}</h2>
+            <div class="art-share__row">
+              <button type="button" class="art-share__btn art-share__copy" data-copy={url} data-done={a.copied}>{a.copyLink}</button>
+              <a class="art-share__btn" href={`https://x.com/intent/post?text=${shareText}&url=${shareUrl}`} target="_blank" rel="noopener noreferrer">{a.shareOnX}</a>
+              <a class="art-share__btn" href={`https://t.me/share/url?url=${shareUrl}&text=${shareText}`} target="_blank" rel="noopener noreferrer">{a.shareOnTelegram}</a>
+              <a class="art-share__btn" href={`https://www.facebook.com/sharer/sharer.php?u=${shareUrl}`} target="_blank" rel="noopener noreferrer">{a.shareOnFacebook}</a>
+              <button type="button" class="art-share__btn art-share__ig" data-share-ig data-url={url} data-title={post.title} data-done={a.instagramCopied}>{a.shareOnInstagram}</button>
+            </div>
+            <p class="art-share__done" role="status" aria-live="polite" hidden></p>
+          </section>
+        </aside>
+      </div>
+
+      {!fallback && <Comments locale={locale} page={localizedPath(locale, path)} />}
+
+      <div class="pg-cards">
+        <section class="pg-card">
+          <h3>{dict.subscribe.heading}</h3>
+          <p>{dict.subscribe.weeklyText}</p>
+          <a class="pg-btn" href={localizedPath(locale, 'subscribe')}>{dict.nav.subscribe}</a>
+        </section>
+        <section class="pg-card">
+          <h3>{pg.ctaDonateTitle}</h3>
+          <p>{pg.ctaDonateText}</p>
+          <a class="pg-btn pg-btn--line" href={localizedPath(locale, 'about/donation')}>{pg.ctaDonateBtn}</a>
+        </section>
+      </div>
+
+      {
+        (older || newer) && (
+          <nav class="art-pager" aria-label={`${a.previous} / ${a.next}`}>
+            {older ? <a class="art-pager__link art-pager__link--older" href={older.href} rel="prev"><small>{a.previous}</small><span>{older.title}</span></a> : <span />}
+            {newer ? <a class="art-pager__link art-pager__link--newer" href={newer.href} rel="next"><small>{a.next}</small><span>{newer.title}</span></a> : <span />}
+          </nav>
+        )
+      }
+
+      {
+        moreStories.length > 0 && (
+          <section class="art-more" aria-labelledby="art-more-title">
+            <h2 id="art-more-title" class="pg-section-title">{a.moreReading}</h2>
+            <Panels stories={moreStories} locale={locale} stack />
+          </section>
+        )
+      }
+    </div>
+  </div>
+</BaseLayout>
+
+<script>
+  /* "Copy link": the button shows only when the browser can copy (styles: .js .art-share__copy) */
+  document.querySelectorAll<HTMLButtonElement>('[data-copy]').forEach((button) => {
+    const done = button.closest('.art-share')?.querySelector<HTMLElement>('.art-share__done');
+    button.addEventListener('click', async () => {
+      let ok = false;
+      try {
+        await navigator.clipboard.writeText(button.dataset.copy ?? location.href);
+        ok = true;
+      } catch {}
+      if (done) {
+        done.textContent = ok ? (button.dataset.done ?? '') : (button.dataset.copy ?? '');
+        done.hidden = false;
+        setTimeout(() => (done.hidden = true), ok ? 2400 : 9000);
+      }
+    });
+  });
+
+  /* "Share on Instagram": Instagram has no address to post to, so on a phone the share sheet opens (Instagram is in it);
+     elsewhere the link is copied and Instagram opens in a new tab, to paste it in a story or a message */
+  document.querySelectorAll<HTMLButtonElement>('[data-share-ig]').forEach((button) => {
+    const done = button.closest('.art-share')?.querySelector<HTMLElement>('.art-share__done');
+    const note = (text: string) => {
+      if (!done) return;
+      done.textContent = text;
+      done.hidden = false;
+      setTimeout(() => (done.hidden = true), 5000);
+    };
+    button.addEventListener('click', async () => {
+      const url = button.dataset.url ?? location.href;
+      if (typeof navigator.share === 'function' && matchMedia('(pointer: coarse)').matches) {
+        try {
+          await navigator.share({ title: button.dataset.title, url });
+          return;
+        } catch (e) {
+          if ((e as DOMException).name === 'AbortError') return;
+        }
+      }
+      window.open('https://www.instagram.com/', '_blank', 'noopener');
+      try {
+        await navigator.clipboard.writeText(url);
+        note(button.dataset.done ?? '');
+      } catch {
+        note(url);
+      }
+    });
+  });
+</script>

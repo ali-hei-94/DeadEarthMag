@@ -1,0 +1,15 @@
+{
+  "note": "Voluntary crypto gifts only. Double-check the network before sending.",
+  "addresses": {
+    "btc": "",
+    "evm": "",
+    "tron": "",
+    "solana": ""
+  },
+  "help": {
+    "btc": "Bitcoin address (starts with bc1 or 1 or 3). Used for BTC.",
+    "evm": "One 0x address. Used for ETH, USDC (Base) and BNB (BNB Smart Chain).",
+    "tron": "Tron address (starts with T). Used for USDT on the Tron network (TRC-20).",
+    "solana": "Solana address. Used for SOL."
+  }
+}

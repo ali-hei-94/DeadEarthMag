@@ -1,0 +1,406 @@
+/*
+ * Pages that list articles (FeedPage.astro, PostGrid.astro). Black page, teal and sand corners behind it (pages.css).
+ *   .feed--blog  the blog and the five topic pages: a split block (picture, then the words on a plain panel), then wide rows of two, the date first
+ *   .feed--news  the "read next" row under an article: cards of three
+ */
+
+/* the top of a feed page is lower than the top of an inner page: the articles are the point */
+.pg-hero--feed {
+  --hero-h: 28rem; /* two thirds of the height of the other pages (pages.css) */
+  min-height: min(21rem, 52svh);
+  padding-block-end: 2.2rem;
+}
+
+/* the six menu pages (the blog and the five topics): a very large title, over a picture that melts into black from the text side */
+.pg-hero.pg-hero--feed {
+  padding-block-start: calc(var(--header-h) + 1rem);
+}
+
+.pg-hero.pg-hero--feed .pg-hero__in {
+  max-width: none;
+}
+
+.pg-hero.pg-hero--feed h1 {
+  font-size: clamp(2.8rem, 10.5vw, 12rem);
+  line-height: 0.98;
+  letter-spacing: -0.03em;
+  text-wrap: nowrap;
+}
+
+html[lang='fa'] .pg-hero.pg-hero--feed h1,
+html[lang='ar'] .pg-hero.pg-hero--feed h1 {
+  line-height: 1.15;
+  letter-spacing: 0;
+}
+
+/* black on the text side, clear on the picture side (above the picture, under the words) */
+.pg-hero--feed::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  pointer-events: none;
+  background: linear-gradient(to right, #000 0%, rgb(0 0 0 / 0.88) 30%, rgb(0 0 0 / 0.5) 55%, rgb(0 0 0 / 0) 82%);
+}
+
+html[dir='rtl'] .pg-hero--feed::after {
+  background: linear-gradient(to left, #000 0%, rgb(0 0 0 / 0.88) 30%, rgb(0 0 0 / 0.5) 55%, rgb(0 0 0 / 0) 82%);
+}
+
+.feed-wrap {
+  width: min(100% - 2.5rem, var(--content-max));
+  margin-inline: auto;
+  padding-block: 1rem 6rem;
+}
+
+.feed-empty {
+  max-width: var(--prose-max);
+  margin: 0;
+  padding: var(--space-6);
+  border: 1px solid color-mix(in srgb, var(--c-cream) 14%, transparent);
+  border-radius: var(--radius-box);
+  background: color-mix(in srgb, #000 40%, transparent);
+  color: color-mix(in srgb, var(--c-cream) 78%, transparent);
+  font-size: 1.0625rem;
+}
+
+/* ------------------------------------------------------------ shared by both looks */
+
+.feed {
+  --card: color-mix(in srgb, var(--c-cream) 4.5%, #000);
+  --line: color-mix(in srgb, var(--c-cream) 13%, transparent);
+  display: grid;
+  gap: clamp(1.1rem, 2vw, 1.8rem);
+}
+
+.post {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  overflow: hidden;
+  border: 1px solid var(--line);
+  border-radius: var(--radius-box);
+  background: var(--card);
+  color: var(--c-cream);
+  text-decoration: none;
+  box-shadow: 0 1px 0 color-mix(in srgb, var(--c-cream) 6%, transparent) inset;
+  transition:
+    border-color 300ms var(--ease-out),
+    box-shadow 300ms var(--ease-out),
+    transform 300ms var(--ease-out);
+}
+
+.post:hover,
+.post:focus-visible {
+  border-color: color-mix(in srgb, var(--c-sand) 65%, transparent);
+  box-shadow: 0 22px 44px -26px rgb(0 0 0 / 0.9);
+  transform: translateY(-3px);
+}
+
+.post:focus-visible {
+  outline: 2px solid var(--c-sand);
+  outline-offset: 3px;
+}
+
+.post__media {
+  position: relative;
+  display: block;
+  overflow: hidden;
+  background: #000;
+}
+
+/* a hairline inside the picture's edge, so a dark picture still has a clear border */
+.post__media::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  border-radius: inherit;
+  box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--c-cream) 10%, transparent);
+  pointer-events: none;
+}
+
+.post__media img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  transition: transform 900ms var(--ease-out);
+}
+
+.post:hover .post__media img,
+.post:focus-visible .post__media img {
+  transform: scale(1.045);
+}
+
+.post__body {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  gap: 0.7rem;
+  padding: 1.25rem 1.35rem 1.3rem;
+}
+
+.post__tag {
+  display: flex;
+  align-items: center;
+  gap: 0.7rem;
+  color: var(--c-sand);
+  font-size: 0.72rem;
+  font-weight: 700;
+  letter-spacing: 0.2em;
+  text-transform: uppercase;
+}
+
+/* a short sand rule before the date */
+.post__tag::before {
+  content: '';
+  width: 1.5rem;
+  height: 2px;
+  background: var(--c-sand);
+}
+
+html[lang='fa'] .post__tag,
+html[lang='ar'] .post__tag {
+  font-size: 0.86rem;
+  letter-spacing: 0;
+}
+
+.post__title {
+  font-family: var(--font-serif);
+  font-size: clamp(1.15rem, 0.45vw + 1.05rem, 1.38rem);
+  font-weight: 700;
+  line-height: 1.28;
+  text-wrap: balance;
+  transition: color 300ms var(--ease-out);
+}
+
+html[lang='fa'] .post__title,
+html[lang='ar'] .post__title {
+  font-family: var(--font-body);
+  line-height: 1.6;
+}
+
+.post:hover .post__title,
+.post:focus-visible .post__title {
+  color: var(--c-sand);
+}
+
+.post__lead {
+  color: color-mix(in srgb, var(--c-cream) 80%, transparent);
+  font-size: 1rem;
+  line-height: 1.65;
+}
+
+.post__meta {
+  display: flex;
+  align-items: center;
+  gap: 0.6rem;
+  margin-block-start: auto;
+  padding-block-start: 0.9rem;
+  border-block-start: 1px solid var(--line);
+  color: color-mix(in srgb, var(--c-cream) 62%, transparent);
+  font-size: 0.82rem;
+}
+
+/* the arrow at the end of the row: it points the way the language reads */
+.post__go {
+  margin-inline-start: auto;
+  color: var(--c-sand);
+  font-size: 1.05rem;
+  line-height: 1;
+  transition: transform 300ms var(--ease-out);
+}
+
+.post__go::before {
+  content: '\2192';
+}
+
+html[dir='rtl'] .post__go::before {
+  content: '\2190';
+}
+
+.post:hover .post__go,
+.post:focus-visible .post__go {
+  transform: translateX(4px);
+}
+
+html[dir='rtl'] .post:hover .post__go,
+html[dir='rtl'] .post:focus-visible .post__go {
+  transform: translateX(-4px);
+}
+
+/* ------------------------------------------------------------ the small "read next" cards under an article: cards of three */
+
+.feed--news {
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+}
+
+.feed--news .post__media {
+  aspect-ratio: 3 / 2;
+}
+
+/* ------------------------------------------------------------ topic pages and blog: a split block, then wide rows of two, the date first */
+
+.feed--blog {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+}
+
+.feed--blog .post {
+  flex-direction: row;
+  align-items: stretch;
+}
+
+.feed--blog .post__media {
+  flex: 0 0 40%;
+}
+
+.feed--blog .post__body {
+  justify-content: center;
+  gap: 0.8rem;
+  padding: 1.4rem 1.5rem;
+}
+
+/* the week, as the first thing of every row: "Week of", a large day, the month and year */
+.post__date {
+  display: grid;
+  gap: 0.05rem;
+  padding-inline-start: 0.9rem;
+  border-inline-start: 2px solid var(--c-sand);
+}
+
+.post__week {
+  color: var(--c-sand);
+  font-size: 0.7rem;
+  font-weight: 700;
+  letter-spacing: 0.22em;
+  text-transform: uppercase;
+}
+
+.post__day {
+  font-family: var(--font-serif);
+  font-size: 2.2rem;
+  font-weight: 700;
+  line-height: 1;
+}
+
+.post__month {
+  color: color-mix(in srgb, var(--c-cream) 72%, transparent);
+  font-size: 0.86rem;
+}
+
+html[lang='fa'] .post__week,
+html[lang='ar'] .post__week {
+  font-size: 0.86rem;
+  letter-spacing: 0;
+}
+
+html[lang='fa'] .post__day,
+html[lang='ar'] .post__day {
+  font-family: var(--font-body);
+  line-height: 1.3;
+}
+
+.feed--blog .post__title {
+  font-size: clamp(1.1rem, 0.4vw + 1rem, 1.3rem);
+}
+
+/* the newest week: the picture takes the larger half, the day is very large */
+.feed--blog .post--lead {
+  grid-column: 1 / -1;
+}
+
+.feed--blog .post--lead .post__media {
+  flex-basis: 56%;
+  min-height: 24rem;
+}
+
+.feed--blog .post--lead .post__body {
+  gap: 1.1rem;
+  padding: 2.2rem clamp(1.4rem, 3vw, 2.8rem);
+}
+
+.feed--blog .post--lead .post__day {
+  font-size: clamp(3.4rem, 5vw, 5rem);
+}
+
+.feed--blog .post--lead .post__week,
+.feed--blog .post--lead .post__month {
+  font-size: 0.9rem;
+}
+
+html[lang='fa'] .feed--blog .post--lead .post__week,
+html[lang='ar'] .feed--blog .post--lead .post__week {
+  font-size: 1rem;
+}
+
+.feed--blog .post--lead .post__title {
+  font-size: clamp(1.55rem, 1.7vw + 1rem, 2.3rem);
+  line-height: 1.18;
+}
+
+html[lang='fa'] .feed--blog .post--lead .post__title,
+html[lang='ar'] .feed--blog .post--lead .post__title {
+  line-height: 1.5;
+}
+
+/* ------------------------------------------------------------ narrower screens */
+
+@media (max-width: 62rem) {
+  .feed--news {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .feed--blog .post__media {
+    flex-basis: 38%;
+  }
+}
+
+@media (max-width: 48rem) {
+  .feed--blog {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .feed--blog .post,
+  .feed--blog .post--lead {
+    flex-direction: column;
+  }
+
+  .feed--blog .post__media,
+  .feed--blog .post--lead .post__media {
+    flex: none;
+    min-height: 0;
+    aspect-ratio: 3 / 2;
+  }
+
+  .feed--blog .post__body,
+  .feed--blog .post--lead .post__body {
+    padding: 1.2rem 1.3rem 1.3rem;
+  }
+
+}
+
+@media (max-width: 36rem) {
+  .feed--news {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .post,
+  .post__media img,
+  .post__go {
+    transition: none;
+  }
+
+  .post:hover,
+  .post:focus-visible {
+    transform: none;
+  }
+
+  .post:hover .post__go,
+  .post:focus-visible .post__go {
+    transform: none;
+  }
+}

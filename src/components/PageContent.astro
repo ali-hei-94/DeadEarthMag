@@ -1,0 +1,226 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import { localizedPath, type Locale, t } from '../lib/i18n';
+import { site } from '../lib/site';
+import { artUrl, pageArt } from '../lib/page-art';
+import '../styles/prose.css';
+import '../styles/pages.css';
+
+interface Props {
+  locale: Locale;
+  /** file name in content/pages/<slug>.<locale>.md (also the key of the page's picture) */
+  slug: string;
+  /** the address of the page, without the language: "about", "about/donation" ... */
+  path?: string;
+  /** about, contact, donation, faq or legal: the little label above the title */
+  kind: 'about' | 'contact' | 'donation' | 'faq' | 'subscribe' | 'legal' | 'facts';
+  /** the page this one belongs under, for the breadcrumb (path and its name) */
+  parent?: { path: string; name: string };
+  /** the "On this page" list of a page whose sections come from its own template (the Facts page) */
+  toc?: { id: string; title: string }[];
+  /** a short line in the hero's list (under the title) instead of the reading time */
+  metaLine?: string;
+}
+
+const { locale, slug, kind, parent, toc = [], metaLine } = Astro.props;
+const path = Astro.props.path ?? slug;
+const dict = t(locale);
+const pg = dict.pages;
+
+type Qa = { q: string; a: string };
+type Fm = {
+  title: string;
+  metaTitle?: string;
+  description?: string;
+  lead?: string;
+  updated?: string;
+  summary?: string[];
+  faq?: Qa[];
+  /** the FAQ page: questions in groups */
+  groups?: { id: string; title: string; items: Qa[] }[];
+};
+const files = import.meta.glob('../../content/pages/*.md', { eager: true }) as Record<string, { Content: any; frontmatter: Fm; getHeadings: () => { depth: number; slug: string; text: string }[] }>;
+const raws = import.meta.glob('../../content/pages/*.md', { query: '?raw', import: 'default', eager: true }) as Record<string, string>;
+const find = (code: string) => Object.keys(files).find((k) => k.endsWith(`/${slug}.${code}.md`));
+const key = find(locale) ?? find('en');
+if (!key) throw new Error(`Missing content/pages/${slug}.${locale}.md`);
+const { Content, frontmatter, getHeadings } = files[key];
+const headings = getHeadings().filter((h) => h.depth === 2);
+const words = (raws[key] ?? '').replace(/^---[\s\S]*?---/, '').split(/\s+/).filter(Boolean).length;
+const minutes = Math.max(1, Math.round(words / 200));
+const num = new Intl.NumberFormat(locale, { useGrouping: false });
+
+const art = pageArt[slug] ?? pageArt.about;
+const kickers = { about: pg.kickerAbout, contact: pg.kickerContact, donation: pg.kickerDonation, faq: pg.kickerFaq, subscribe: pg.kickerSubscribe, legal: pg.kickerLegal, facts: pg.kickerFacts };
+const pageTitle = frontmatter.metaTitle ?? `${frontmatter.title} — ${dict.meta.siteName}`;
+const origin = (Astro.site ?? new URL(site.url)).origin;
+const url = origin + localizedPath(locale, path);
+
+/* the trail Home > (parent) > this page, for people and for search engines */
+const trail = [
+  { name: pg.home, href: localizedPath(locale, '') },
+  ...(parent ? [{ name: parent.name, href: localizedPath(locale, parent.path) }] : []),
+  { name: frontmatter.title, href: localizedPath(locale, path) },
+];
+const pageType = { about: 'AboutPage', contact: 'ContactPage', donation: 'WebPage', faq: 'WebPage', subscribe: 'WebPage', legal: 'WebPage', facts: 'WebPage' }[kind];
+const schema: Record<string, unknown>[] = [
+  {
+    '@type': pageType,
+    '@id': url + '#page',
+    url,
+    name: frontmatter.title,
+    description: frontmatter.description,
+    inLanguage: locale,
+    isPartOf: { '@id': origin + '/#website' },
+    primaryImageOfPage: { '@type': 'ImageObject', url: origin + artUrl(art, 1600) },
+    ...(frontmatter.updated ? { dateModified: '2026-10-16' } : {}),
+  },
+  {
+    '@type': 'BreadcrumbList',
+    itemListElement: trail.map((c, i) => ({ '@type': 'ListItem', position: i + 1, name: c.name, item: origin + c.href })),
+  },
+];
+/* an answer may hold links written as [text](/en/page/); as text for search engines the links are dropped */
+const plain = (a: string) => a.replace(/\[([^\]]+)\]\([^)]+\)/g, '$1');
+const esc = (a: string) => a.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+const rich = (a: string) => esc(a).replace(/\[([^\]]+)\]\((\/[^)\s]*)\)/g, '<a href="$2">$1</a>');
+const groups = frontmatter.groups ?? [];
+const questions = [...(frontmatter.faq ?? []), ...groups.flatMap((g) => g.items)];
+if (questions.length) {
+  schema.push({
+    '@type': 'FAQPage',
+    mainEntity: questions.map((f) => ({ '@type': 'Question', name: f.q, acceptedAnswer: { '@type': 'Answer', text: plain(f.a) } })),
+  });
+}
+const withToc = groups.length > 0 || toc.length > 0 || (headings.length >= 3 && kind !== 'contact');
+const hasBody = words > 0;
+---
+
+<BaseLayout
+  locale={locale}
+  title={pageTitle}
+  description={frontmatter.description}
+  path={path}
+  bleed
+  image={artUrl(art, 1600)}
+  schema={schema}
+>
+  <div class="pg-backdrop" aria-hidden="true"><i class="pg-backdrop__teal"></i><i class="pg-backdrop__sand"></i></div>
+
+  <div class={`pg pg--${kind} pg--${slug}`}>
+    <header class="pg-hero">
+      <figure class="pg-art" data-side={art.side} aria-hidden="true" style={`--fx:${art.fx}%;--fy:${art.fy}%;--zoom:${art.zoom}`}>
+        <img
+          src={artUrl(art, 1600)}
+          srcset={`${artUrl(art, 900)} 900w, ${artUrl(art, 1600)} 1600w`}
+          sizes="(max-width: 900px) 100vw, 60vw"
+          alt=""
+          width="1600"
+          height="897"
+          loading="eager"
+          fetchpriority="high"
+          decoding="async"
+        />
+      </figure>
+      <div class="pg-hero__in">
+        <nav class="pg-crumbs" aria-label={pg.breadcrumb}>
+          <ol>
+            {
+              trail.map((c, i) => (
+                <li>{i < trail.length - 1 ? <a href={c.href}>{c.name}</a> : <span aria-current="page">{c.name}</span>}</li>
+              ))
+            }
+          </ol>
+        </nav>
+        <p class="pg-kicker">{kickers[kind]}</p>
+        <h1>{frontmatter.title}</h1>
+        {frontmatter.lead && <p class="pg-lead">{frontmatter.lead}</p>}
+        <ul class="pg-meta">
+          {frontmatter.updated && <li>{dict.legal.updated}: <time>{frontmatter.updated}</time></li>}
+          {metaLine ? <li>{metaLine}</li> : questions.length && groups.length ? <li>{pg.faqCount.replace('{n}', num.format(questions.length))}</li> : <li>{pg.readTime.replace('{min}', num.format(minutes))}</li>}
+        </ul>
+        <slot name="hero" />
+      </div>
+    </header>
+
+    <div class="pg-wrap">
+      <slot name="top" />
+
+      {
+        frontmatter.summary?.length ? (
+          <section class="pg-short" aria-labelledby="pg-short-title">
+            <h2 id="pg-short-title">{pg.inShort}</h2>
+            <ul>
+              {frontmatter.summary.map((s) => <li>{s}</li>)}
+            </ul>
+          </section>
+        ) : null
+      }
+
+      <div class:list={['pg-body', { 'pg-body--toc': withToc }]}>
+        {
+          withToc && (
+            <aside class="pg-toc">
+              <p>{pg.onThisPage}</p>
+              <ol>
+                {groups.length ? groups.map((g) => <li><a href={`#${g.id}`}>{g.title}</a></li>) : toc.length ? toc.map((g) => <li><a href={`#${g.id}`}>{g.title}</a></li>) : headings.map((h) => <li><a href={`#${h.slug}`}>{h.text}</a></li>)}
+              </ol>
+            </aside>
+          )
+        }
+        <article class="pg-main">
+          <slot name="before" />
+          {
+            hasBody && (
+              <div class="prose">
+                <Content />
+              </div>
+            )
+          }
+          {
+            groups.length > 0 && (
+              <div class="pg-faqs" data-faqs>
+                <nav class="pg-chips" aria-label={pg.onThisPage}>
+                  {groups.map((g) => <a href={`#${g.id}`}>{g.title}</a>)}
+                </nav>
+                <div class="pg-faqs__find">
+                  <label for="faq-find">{pg.faqSearchLabel}</label>
+                  <input id="faq-find" type="search" placeholder={pg.faqSearchPh} autocomplete="off" data-faq-find />
+                </div>
+                {groups.map((g) => (
+                  <section class="pg-faq pg-faq--group" id={g.id} aria-labelledby={`${g.id}-title`} data-faq-group>
+                    <h2 id={`${g.id}-title`}>{g.title}</h2>
+                    {g.items.map((f, i) => (
+                      <details id={`${g.id}-${i + 1}`} data-faq-item>
+                        <summary>{f.q}</summary>
+                        <p set:html={rich(f.a)} />
+                      </details>
+                    ))}
+                  </section>
+                ))}
+                <p class="pg-faqs__none" data-faq-none hidden>{pg.faqNoMatch}</p>
+              </div>
+            )
+          }
+          <slot />
+        </article>
+      </div>
+
+      {
+        frontmatter.faq?.length ? (
+          <section class="pg-faq" aria-labelledby="pg-faq-title">
+            <h2 id="pg-faq-title">{pg.faqTitle}</h2>
+            {frontmatter.faq.map((f) => (
+              <details>
+                <summary>{f.q}</summary>
+                <p set:html={rich(f.a)} />
+              </details>
+            ))}
+          </section>
+        ) : null
+      }
+
+      <slot name="after" />
+    </div>
+  </div>
+</BaseLayout>

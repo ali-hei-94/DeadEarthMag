@@ -1,0 +1,536 @@
+/*
+ * The choice at the start of the home page: see the short story, or go straight to the latest news.
+ * It sits under the header (the header stays visible and usable) and over the hero, and it is see-through: the dead Earth shows
+ * behind two glass cards. The script is src/scripts/hero/gate.ts. Without JavaScript html never gets .de-gate, so it never shows.
+ *
+ *   html.de-gate     the choice is open (the scroll is locked, the hero ignores the wheel, nothing is typed yet)
+ *   .is-closing      a card was pressed: its light runs round it once, the other card sinks, the words leave
+ *   .is-opaque       (news) the glass turns solid so the page can jump to the news without being seen
+ *   .is-reveal       the screen drains away from the top down, in a soft rectangular edge, like a water level going down
+ */
+
+@property --gate-a {
+  syntax: '<angle>';
+  inherits: false;
+  initial-value: 0deg;
+}
+
+@property --gate-m {
+  syntax: '<percentage>';
+  inherits: false;
+  initial-value: -30%;
+}
+
+.hero-gate {
+  display: none;
+  position: fixed;
+  inset-inline: 0;
+  bottom: 0;
+  /* the bottom edge of the header; gate.ts measures it (the header is taller on a phone) */
+  top: var(--gate-top, var(--header-h));
+  z-index: calc(var(--z-header) - 2);
+  place-items: center;
+  padding: clamp(1.25rem, 4vw, 3rem);
+  overflow-x: hidden;
+  overflow-y: auto;
+  color: var(--c-cream);
+  /* the drain: everything above the soft edge is gone (--gate-m runs from -30% to 100% when the screen goes) */
+  -webkit-mask-image: linear-gradient(to bottom, transparent var(--gate-m), #000 calc(var(--gate-m) + 30%));
+  mask-image: linear-gradient(to bottom, transparent var(--gate-m), #000 calc(var(--gate-m) + 30%));
+  transition: --gate-m 2300ms cubic-bezier(0.55, 0.05, 0.25, 1);
+}
+
+html.de-gate .hero-gate,
+.hero-gate.is-closing {
+  display: grid;
+}
+
+.hero-gate:focus {
+  outline: none;
+}
+
+html.de-gate {
+  overflow: hidden;
+  /* the scrollbar's room stays, so the page does not shift when the screen goes */
+  scrollbar-gutter: stable;
+}
+
+/* while the page jumps to the news the header bar stays in view (Header.astro would tuck it away) */
+html.de-gate-jump .site-header {
+  transform: none !important;
+  transition: none !important;
+}
+
+/* the sound button and the first words wait until the choice is made */
+html.de-gate .hero__sound,
+html.de-gate .hero__caption {
+  visibility: hidden !important; /* the hero sets its own visibility from script */
+}
+
+.hero-gate.is-closing {
+  pointer-events: none;
+}
+
+.hero-gate.is-reveal {
+  --gate-m: 100%;
+}
+
+/* the veil: a little dark so the words read, nothing like a wall: the top is clear, so there is no hard line under the header */
+.hero-gate::before,
+.hero-gate::after {
+  content: '';
+  position: fixed;
+  inset-inline: 0;
+  bottom: 0;
+  top: var(--gate-top, var(--header-h));
+  pointer-events: none;
+  -webkit-mask-image: linear-gradient(to bottom, transparent 0, #000 clamp(4rem, 16vh, 9rem));
+  mask-image: linear-gradient(to bottom, transparent 0, #000 clamp(4rem, 16vh, 9rem));
+}
+
+.hero-gate::before {
+  background:
+    linear-gradient(to bottom, rgb(0 0 0 / 0) 0%, rgb(0 0 0 / 0.2) 38%, rgb(0 0 0 / 0.5) 100%),
+    radial-gradient(120% 70% at 50% 62%, rgb(0 0 0 / 0.34), rgb(0 0 0 / 0) 70%);
+}
+
+/* the solid cover of the news path */
+.hero-gate::after {
+  background: #000;
+  opacity: 0;
+  transition: opacity 650ms ease;
+}
+
+.hero-gate.is-opaque::after {
+  opacity: 1;
+}
+
+.hero-gate__box {
+  position: relative;
+  z-index: 1;
+  display: grid;
+  gap: clamp(1.2rem, 3vh, 2rem);
+  width: min(100%, 58rem);
+  margin-block: auto;
+  text-shadow: 0 1px 18px rgb(0 0 0 / 0.7);
+}
+
+.hero-gate__eyebrow,
+.hero-gate__title,
+.hero-gate__choice {
+  animation: gate-in 1100ms cubic-bezier(0.22, 1, 0.36, 1) calc(120ms + var(--i, 0) * 130ms) backwards;
+}
+
+.hero-gate__eyebrow {
+  display: flex;
+  align-items: center;
+  gap: 0.9rem;
+  margin: 0;
+  color: var(--c-sand);
+  font-size: 0.74rem;
+  font-weight: 700;
+  letter-spacing: 0.24em;
+  text-transform: uppercase;
+  text-shadow: 0 0 14px #000, 0 0 5px #000, 0 1px 2px #000;
+}
+
+.hero-gate__eyebrow::before {
+  content: '';
+  width: 2.4rem;
+  height: 2px;
+  background: var(--c-sand);
+}
+
+html[lang='fa'] .hero-gate__eyebrow,
+html[lang='ar'] .hero-gate__eyebrow {
+  font-size: 0.92rem;
+  letter-spacing: 0;
+}
+
+.hero-gate__title {
+  margin: 0;
+  font-family: var(--font-serif);
+  font-size: clamp(2.2rem, 3.6vw + 1rem, 4.4rem);
+  font-weight: 700;
+  line-height: 1.02;
+  letter-spacing: -0.025em;
+  text-wrap: balance;
+}
+
+html[lang='fa'] .hero-gate__title,
+html[lang='ar'] .hero-gate__title {
+  font-family: var(--font-body);
+  font-size: clamp(2rem, 3.2vw + 1rem, 3.8rem);
+  line-height: 1.35;
+  letter-spacing: 0;
+}
+
+.hero-gate__choices {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: clamp(0.7rem, 1.6vw, 1.1rem);
+}
+
+@media (min-width: 720px) {
+  .hero-gate__choices {
+    grid-template-columns: 1fr 1fr;
+  }
+}
+
+/* a card of glass: the Earth shows through it, a little softened */
+.hero-gate__choice {
+  position: relative;
+  display: grid;
+  grid-template-rows: auto 1fr;
+  min-height: clamp(10.5rem, 27vh, 15.5rem);
+  padding: clamp(1rem, 1.8vw, 1.5rem);
+  border: 1px solid rgb(248 250 229 / 0.2);
+  border-radius: var(--radius-box);
+  background: linear-gradient(160deg, rgb(248 250 229 / 0.1), rgb(248 250 229 / 0.03) 55%, rgb(0 0 0 / 0.1));
+  -webkit-backdrop-filter: blur(14px) saturate(1.15);
+  backdrop-filter: blur(14px) saturate(1.15);
+  color: var(--c-cream);
+  font: inherit;
+  text-align: start;
+  text-shadow: none;
+  cursor: pointer;
+  overflow: hidden;
+  transition:
+    background-color 600ms var(--ease-out),
+    border-color 600ms var(--ease-out),
+    opacity 650ms var(--ease-out),
+    translate 650ms var(--ease-out);
+}
+
+/* the light that runs round the edge of the card (the same light as on the Subscribe button) */
+.hero-gate__ring {
+  position: absolute;
+  inset: -1px;
+  padding: 1.5px;
+  border-radius: inherit;
+  background: conic-gradient(from var(--gate-a), rgb(248 250 229 / 0) 0deg, rgb(248 250 229 / 0) 235deg, rgb(248 250 229 / 0.95) 335deg, rgb(248 250 229 / 0) 360deg);
+  -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);
+  -webkit-mask-composite: xor;
+  mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);
+  mask-composite: exclude;
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 500ms var(--ease-out);
+  animation: gate-spin 3400ms linear infinite;
+}
+
+.hero-gate__num {
+  align-self: start;
+  font-family: var(--font-serif);
+  font-size: clamp(2.6rem, 4.2vw, 4.4rem);
+  font-weight: 700;
+  line-height: 1;
+  color: transparent;
+  -webkit-text-stroke: 1.5px color-mix(in srgb, var(--c-cream) 78%, transparent);
+  transition: -webkit-text-stroke-color 500ms var(--ease-out);
+}
+
+html[lang='fa'] .hero-gate__num,
+html[lang='ar'] .hero-gate__num {
+  font-family: var(--font-body);
+}
+
+.hero-gate__text {
+  display: grid;
+  align-self: end;
+  gap: 0.45rem;
+  padding-inline-end: 2.6rem;
+  text-shadow: 0 1px 14px rgb(0 0 0 / 0.65);
+}
+
+.hero-gate__name {
+  font-family: var(--font-serif);
+  font-size: clamp(1.35rem, 1.2vw + 1rem, 1.85rem);
+  font-weight: 700;
+  line-height: 1.12;
+  letter-spacing: -0.01em;
+  /* hover: the fourth colour wipes across the letters, as everywhere on the site (wipe.css) */
+  background-image: linear-gradient(var(--wipe-dir), var(--c-hover) 40%, currentColor 60%);
+  background-size: 250% 100%;
+  background-position: var(--wipe-rest);
+  background-repeat: no-repeat;
+  -webkit-background-clip: text;
+  background-clip: text;
+  -webkit-text-fill-color: transparent;
+  transition: background-position var(--wipe-time) var(--wipe-ease);
+}
+
+html[lang='fa'] .hero-gate__name,
+html[lang='ar'] .hero-gate__name {
+  font-family: var(--font-body);
+  line-height: 1.45;
+  letter-spacing: 0;
+}
+
+.hero-gate__note {
+  color: color-mix(in srgb, var(--c-cream) 86%, transparent);
+  font-size: clamp(0.92rem, 0.3vw + 0.86rem, 1.02rem);
+  line-height: 1.5;
+}
+
+html[lang='fa'] .hero-gate__note,
+html[lang='ar'] .hero-gate__note {
+  line-height: 1.8;
+}
+
+.hero-gate__go {
+  position: absolute;
+  inset-inline-end: clamp(1rem, 1.8vw, 1.5rem);
+  inset-block-end: clamp(1rem, 1.8vw, 1.5rem);
+  display: grid;
+  place-items: center;
+  width: 2.1rem;
+  height: 2.1rem;
+  border: 1px solid rgb(248 250 229 / 0.4);
+  border-radius: 50%;
+  color: var(--c-cream);
+  transition:
+    background-color 400ms var(--ease-out),
+    color 400ms var(--ease-out),
+    border-color 400ms var(--ease-out);
+}
+
+.hero-gate__go svg {
+  scale: var(--gate-dir, 1) 1;
+  transition: translate 420ms var(--ease-out);
+}
+
+html[dir='rtl'] .hero-gate {
+  --gate-dir: -1;
+}
+
+@media (hover: hover) {
+  .hero-gate__choice:hover {
+    border-color: rgb(248 250 229 / 0.34);
+    background-color: rgb(248 250 229 / 0.06);
+  }
+
+  .hero-gate__choice:hover .hero-gate__ring {
+    opacity: 1;
+  }
+
+  .hero-gate__choice:hover .hero-gate__name {
+    background-position: var(--wipe-on);
+  }
+
+  .hero-gate__choice:hover .hero-gate__num {
+    -webkit-text-stroke-color: var(--c-sand);
+  }
+
+  .hero-gate__choice:hover .hero-gate__go {
+    border-color: var(--c-cream);
+    background: var(--c-cream);
+    color: #000;
+  }
+
+  .hero-gate__choice:hover .hero-gate__go svg {
+    translate: calc(var(--gate-dir, 1) * 0.2rem) 0;
+  }
+}
+
+.hero-gate__choice:focus-visible {
+  outline: 2px solid var(--c-focus);
+  outline-offset: 3px;
+}
+
+.hero-gate__choice:focus-visible .hero-gate__ring {
+  opacity: 1;
+}
+
+.hero-gate__choice:focus-visible .hero-gate__name {
+  background-position: var(--wipe-on);
+}
+
+/* ------------------------------------------------------------ the choice is made */
+
+/* the chosen card: its light runs round once, faster, and it holds still; the other card sinks away */
+.hero-gate.is-closing .hero-gate__choice.is-chosen {
+  border-color: rgb(248 250 229 / 0.5);
+  background-color: rgb(248 250 229 / 0.08);
+}
+
+.hero-gate.is-closing .hero-gate__choice.is-chosen .hero-gate__ring {
+  opacity: 1;
+  animation-duration: 1100ms;
+  animation-iteration-count: 1;
+}
+
+.hero-gate.is-closing .hero-gate__choice.is-chosen .hero-gate__num {
+  -webkit-text-stroke-color: var(--c-sand);
+}
+
+.hero-gate.is-closing .hero-gate__choice.is-chosen .hero-gate__go {
+  border-color: var(--c-cream);
+  background: var(--c-cream);
+  color: #000;
+}
+
+.hero-gate.is-closing .hero-gate__choice:not(.is-chosen) {
+  opacity: 0;
+  translate: 0 0.9rem;
+}
+
+/* then the words and the chosen card lift off */
+.hero-gate.is-closing .hero-gate__eyebrow,
+.hero-gate.is-closing .hero-gate__title,
+.hero-gate.is-closing .hero-gate__choice.is-chosen {
+  animation: gate-out 800ms cubic-bezier(0.55, 0.05, 0.25, 1) calc(500ms + var(--i, 0) * 70ms) forwards;
+}
+
+/* where the screen cannot animate the drain (@property missing), it only fades */
+.hero-gate.is-plain {
+  -webkit-mask-image: none;
+  mask-image: none;
+  transition: opacity 2300ms cubic-bezier(0.45, 0.05, 0.3, 1);
+}
+
+.hero-gate.is-plain.is-reveal {
+  opacity: 0;
+}
+
+@keyframes gate-in {
+  from {
+    opacity: 0;
+    transform: translateY(1.1rem);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+@keyframes gate-out {
+  from {
+    opacity: 1;
+    transform: none;
+  }
+  to {
+    opacity: 0;
+    transform: translateY(-1.2rem);
+  }
+}
+
+@keyframes gate-spin {
+  to {
+    --gate-a: 360deg;
+  }
+}
+
+/* the Earth settles into place as the screen drains off it (a slow, small zoom out) */
+html.de-gate-settle .hero__canvas,
+html.de-gate-settle .hero__scene[data-scene='1'] .hero__media,
+html.de-gate-settle .hero__tiny {
+  animation: gate-settle 3200ms cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+@keyframes gate-settle {
+  from {
+    transform: scale(1.06);
+  }
+  to {
+    transform: none;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .hero-gate {
+    -webkit-mask-image: none;
+    mask-image: none;
+    transition: opacity 450ms ease;
+  }
+
+  .hero-gate.is-reveal {
+    opacity: 0;
+  }
+
+  .hero-gate__eyebrow,
+  .hero-gate__title,
+  .hero-gate__choice,
+  .hero-gate__ring,
+  .hero-gate.is-closing .hero-gate__eyebrow,
+  .hero-gate.is-closing .hero-gate__title,
+  .hero-gate.is-closing .hero-gate__choice.is-chosen {
+    animation: none;
+  }
+
+  .hero-gate.is-closing .hero-gate__title,
+  .hero-gate.is-closing .hero-gate__eyebrow,
+  .hero-gate.is-closing .hero-gate__choice.is-chosen {
+    opacity: 0;
+  }
+
+  html.de-gate-settle .hero__canvas,
+  html.de-gate-settle .hero__scene[data-scene='1'] .hero__media,
+  html.de-gate-settle .hero__tiny {
+    animation: none;
+  }
+}
+
+/*
+ * The small hop on the first scene: once its words are typed, a chevron hops upward a little, twice, and rests
+ * before it does it again. It goes for good after the first scroll. Only in motion mode (main.ts turns .is-on).
+ */
+.hero__hop {
+  display: none;
+}
+
+html.de-motion .hero__hop {
+  display: block;
+  position: absolute;
+  inset-inline: 0;
+  bottom: calc(0.8rem + var(--hero-toolbar));
+  z-index: 3;
+  text-align: center;
+  color: var(--c-cream);
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 1200ms ease;
+}
+
+html.de-motion .hero__hop.is-on {
+  opacity: 0.75;
+}
+
+.hero__hop svg {
+  display: inline-block;
+  width: 1.5rem;
+  height: 1.5rem;
+}
+
+html.de-motion .hero__hop.is-on svg {
+  animation: hero-hop 3600ms infinite;
+}
+
+@keyframes hero-hop {
+  0% {
+    transform: translateY(0);
+    animation-timing-function: cubic-bezier(0.25, 0.7, 0.3, 1);
+  }
+  8% {
+    transform: translateY(-9px);
+    animation-timing-function: cubic-bezier(0.55, 0, 0.8, 0.4);
+  }
+  16% {
+    transform: translateY(0);
+    animation-timing-function: cubic-bezier(0.25, 0.7, 0.3, 1);
+  }
+  22% {
+    transform: translateY(-4px);
+    animation-timing-function: cubic-bezier(0.55, 0, 0.8, 0.4);
+  }
+  28%,
+  100% {
+    transform: translateY(0);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html.de-motion .hero__hop.is-on svg {
+    animation: none;
+  }
+}

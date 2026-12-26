@@ -1,0 +1,73 @@
+---
+import PageContent from '../../../components/PageContent.astro';
+import SubscribeForm from '../../../components/SubscribeForm.astro';
+import { getLocale, isLocale, locales, t } from '../../../lib/i18n';
+
+export function getStaticPaths() {
+  return locales.map((lang) => ({ params: { lang } }));
+}
+
+const locale = getLocale(Astro.params.lang);
+if (!isLocale(Astro.params.lang ?? '')) {
+  return Astro.redirect('/en/');
+}
+const dict = t(locale);
+const s = dict.subscribe;
+const points = [
+  { title: s.free, text: s.freeText },
+  { title: s.weekly, text: s.weeklyText },
+  { title: s.leave, text: s.leaveText },
+];
+const steps = [
+  { title: s.step1, text: s.step1Text },
+  { title: s.step2, text: s.step2Text },
+  { title: s.step3, text: s.step3Text },
+];
+const status = JSON.stringify({ confirmed: s.statusConfirmed, unsubscribed: s.statusUnsubscribed, error: s.statusError });
+---
+
+<PageContent locale={locale} slug="subscribe" kind="subscribe">
+  <Fragment slot="top">
+    <p class="pg-status" data-sub-status role="status" aria-live="polite" hidden></p>
+    <script type="application/json" data-sub-status-text set:html={status} />
+
+    <div class="pg-contact pg-subscribe">
+      <section class="pg-formcard" aria-labelledby="sub-title">
+        <h2 id="sub-title">{s.heading}</h2>
+        <SubscribeForm locale={locale} buttonClass="pg-btn" />
+      </section>
+      <div class="pg-info">
+        {
+          points.map((p) => (
+            <section class="pg-infocard">
+              <h3>{p.title}</h3>
+              <p>{p.text}</p>
+            </section>
+          ))
+        }
+      </div>
+    </div>
+
+    <section aria-labelledby="steps-title">
+      <h2 class="pg-section-title" id="steps-title">{s.stepsTitle}</h2>
+      <ol class="pg-steps">
+        {steps.map((x) => <li><h3>{x.title}</h3><p>{x.text}</p></li>)}
+      </ol>
+    </section>
+  </Fragment>
+</PageContent>
+
+<script>
+  /* The links in the emails come back here with ?status=confirmed, unsubscribed or error; the page says what happened. */
+  const box = document.querySelector<HTMLElement>('[data-sub-status]');
+  const raw = document.querySelector('[data-sub-status-text]')?.textContent;
+  const key = new URLSearchParams(location.search).get('status');
+  if (box && raw && key) {
+    const text = (JSON.parse(raw) as Record<string, string>)[key];
+    if (text) {
+      box.textContent = text;
+      box.dataset.kind = key === 'error' ? 'error' : 'ok';
+      box.hidden = false;
+    }
+  }
+</script>

@@ -1,0 +1,46 @@
+---
+/**
+ * The home page, after the hero and before the footer: the newest three stories (news and the weekly blog together) as tall
+ * photographic panels side by side. One panel is open (wide, bright, with its words); the others are narrow slivers with a big
+ * outlined number. The open one changes by itself every few seconds (a thin sand line shows the time) and at once when a panel
+ * is pointed at, focused or held with a finger. Every panel is one link. On a phone the panels are stacked (one open, two closed rows).
+ * Pictures: the article's own heading picture (no words on it), else the picture of its topic.
+ * Styles: src/styles/latest.css. Without a script the first panel stays open.
+ */
+import { postFiles, type PostFile } from '../../lib/posts';
+import { panelStories } from '../../lib/panel-stories';
+import Panels from '../Panels.astro';
+import { t, type Locale } from '../../lib/i18n';
+import '../../styles/latest.css';
+
+interface Props {
+  locale: Locale;
+}
+
+const { locale } = Astro.props;
+const dict = t(locale);
+const l = dict.latest;
+
+const items = postFiles(locale)
+  .sort((a: PostFile, b: PostFile) => b.post.publishAt.getTime() - a.post.publishAt.getTime())
+  .slice(0, 3);
+const stories = panelStories(locale, items);
+---
+
+{
+  stories.length > 0 && (
+    <section class="latest" data-latest aria-labelledby="latest-title">
+      <div class="latest__inner">
+        <header class="latest__head">
+          <div>
+            <p class="latest__kicker">{l.kicker}</p>
+            <h2 id="latest-title" class="latest__title">{l.title}</h2>
+          </div>
+          <p class="latest__lead">{dict.meta.tagline}</p>
+        </header>
+
+        <Panels stories={stories} locale={locale} newest />
+      </div>
+    </section>
+  )
+}

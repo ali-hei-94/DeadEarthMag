@@ -1,0 +1,260 @@
+/*
+ * The footer is a low black band with a straight top edge. On a desktop screen (1200px and up) the links stay on ONE line
+ * as a group at the start edge (left; right in Persian and Arabic) and the social icons are a group at the end edge; from
+ * 1500px the slogan stands between them, narrower than that it sits under the links. The copyright line is last.
+ * On a phone the groups stack: the icons on top, the links at the bottom.
+ * The end of the page melts into its black: on the home page the last scene fades into it (see .hero__stage::after in
+ * hero.css), on the other pages the footer's own top fades in.
+ */
+
+.site-footer {
+  position: relative;
+  margin-block-start: auto;
+  padding-block: 1.1rem 1rem;
+  isolation: isolate;
+  background: #000;
+}
+
+/* the end of the page melts into the black over a long, soft stretch above the footer (many steps, so no edge shows) */
+.site-footer::before {
+  content: '';
+  position: absolute;
+  inset-inline: 0;
+  bottom: 100%;
+  height: 4.5rem;
+  z-index: -1;
+  background: linear-gradient(
+    to top,
+    #000 0,
+    rgb(0 0 0 / 0.94) 12%,
+    rgb(0 0 0 / 0.8) 26%,
+    rgb(0 0 0 / 0.6) 42%,
+    rgb(0 0 0 / 0.38) 58%,
+    rgb(0 0 0 / 0.2) 73%,
+    rgb(0 0 0 / 0.08) 87%,
+    rgb(0 0 0 / 0) 100%
+  );
+  -webkit-backdrop-filter: blur(5px);
+  backdrop-filter: blur(5px);
+  -webkit-mask-image: linear-gradient(to top, #000 55%, transparent 100%);
+  mask-image: linear-gradient(to top, #000 55%, transparent 100%);
+  pointer-events: none;
+}
+
+/* on the home page the last scene already fades into the footer */
+html:has([data-hero]) .site-footer::before {
+  display: none;
+}
+
+/* the home page: the footer reaches a little way up under the last scene (whose bottom is already fading to black), so there is no wide empty band between the scene's words and the links */
+html:has([data-hero]) .site-footer {
+  margin-block-start: -1.5rem;
+  padding-block-start: 2.6rem;
+  /* solid black from its first line: above it is the last scene, already faded to black, and nothing of the page behind may show through */
+  background: #000;
+}
+
+.site-footer__inner {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  grid-template-areas:
+    'links icons'
+    'slogan slogan'
+    'copy copy';
+  align-items: center;
+  gap: 0.7rem 2rem;
+  padding-inline: clamp(1.25rem, 3.2vw, 2.75rem);
+}
+
+/* the essential links: a group at the start edge */
+.site-footer__links {
+  grid-area: links;
+  justify-self: start;
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: flex-start;
+  gap: 0.35rem clamp(1rem, 1.9vw, 1.7rem);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.site-footer__links a {
+  color: color-mix(in srgb, var(--c-cream) 90%, transparent);
+  text-decoration: none;
+  font-size: 0.925rem;
+  letter-spacing: 0.03em;
+  transition: color 280ms var(--ease-out);
+}
+
+/* the social icons: a group at the end edge, thin white lines on nothing */
+.site-footer__icons {
+  grid-area: icons;
+  justify-self: end;
+  display: flex;
+  align-items: center;
+  gap: 0.35rem;
+  margin: 0;
+  /* the last glyph sits on the page's edge line (the icon boxes are wider than the glyphs) */
+  margin-inline-end: -0.5rem;
+  padding: 0;
+  list-style: none;
+}
+
+.site-footer__icons a {
+  display: grid;
+  place-items: center;
+  width: 2.35rem;
+  height: 2.35rem;
+  color: var(--c-cream);
+  background: none;
+  border-radius: var(--radius-box);
+  transition:
+    color 320ms var(--ease-out),
+    transform 320ms var(--ease-out);
+}
+
+.site-footer__icons svg {
+  display: block;
+  width: 1.35rem;
+  height: 1.35rem;
+}
+
+.site-footer__icons a:hover,
+.site-footer__icons a:focus-visible {
+  color: var(--c-hover);
+  transform: translateY(-2px);
+}
+
+/* the slogan: one quiet line above the copyright, on every page; on a wide screen it stands between the links and the social icons */
+.site-footer__slogan {
+  grid-area: slogan;
+  margin: 0.5rem 0 0;
+  color: var(--c-sand);
+  font-family: var(--font-serif);
+  font-size: 1rem;
+  font-style: normal;
+  letter-spacing: 0.02em;
+}
+
+html[lang='fa'] .site-footer__slogan,
+html[lang='ar'] .site-footer__slogan {
+  font-family: var(--font-body);
+  font-style: normal;
+  letter-spacing: 0;
+  font-size: 0.95rem;
+}
+
+/* a very wide screen: the slogan stands between the links (one line) and the icons; narrower than this it sits under the links, so nothing is squeezed */
+@media (min-width: 1500px) {
+  .site-footer__inner {
+    grid-template-columns: auto minmax(12rem, 1fr) auto;
+    grid-template-areas:
+      'links slogan icons'
+      'copy copy copy';
+  }
+
+  .site-footer__links {
+    max-width: 100%;
+  }
+
+  .site-footer__slogan {
+    margin: 0;
+    text-align: center;
+  }
+
+  /* Persian and Arabic: the slogan stays on one line, like the English one */
+  html[lang='fa'] .site-footer__slogan,
+  html[lang='ar'] .site-footer__slogan {
+    white-space: nowrap;
+  }
+}
+
+.site-footer__copy {
+  grid-area: copy;
+  margin: 0;
+  color: color-mix(in srgb, var(--c-cream) 75%, transparent);
+  font-size: 0.72rem;
+}
+
+html[lang='fa'] .site-footer__links a,
+html[lang='ar'] .site-footer__links a {
+  letter-spacing: 0;
+  font-size: 0.875rem;
+}
+
+html[lang='fa'] .site-footer__links,
+html[lang='ar'] .site-footer__links {
+  column-gap: clamp(0.9rem, 1.5vw, 1.4rem);
+}
+
+/* a desktop screen: all the links stay on ONE line, a little smaller and closer together (Persian and Arabic words are longer, so they get a slightly smaller size) */
+@media (min-width: 1200px) {
+  .site-footer__links {
+    flex-wrap: nowrap;
+    gap: 0.35rem clamp(0.8rem, 1.1vw, 1.2rem);
+  }
+
+  .site-footer__links a {
+    font-size: 0.85rem;
+    letter-spacing: 0.02em;
+    white-space: nowrap;
+  }
+
+  html[lang='fa'] .site-footer__links,
+  html[lang='ar'] .site-footer__links {
+    column-gap: clamp(0.8rem, 1.1vw, 1.2rem);
+  }
+
+  html[lang='fa'] .site-footer__links a,
+  html[lang='ar'] .site-footer__links a {
+    font-size: 0.8rem;
+    letter-spacing: 0;
+  }
+}
+
+/* a narrower screen and a phone: the groups stack, the icons on top and the links at the bottom, both centred, with less height */
+@media (max-width: 899px) {
+  .site-footer {
+    padding-block: 1.7rem 0.95rem;
+  }
+
+  html:has([data-hero]) .site-footer {
+    padding-block-start: 2.3rem;
+  }
+
+  .site-footer__inner {
+    grid-template-columns: minmax(0, 1fr);
+    grid-template-areas:
+      'icons'
+      'links'
+      'slogan'
+      'copy';
+    justify-items: center;
+    gap: 0.5rem;
+    text-align: center;
+  }
+
+  .site-footer__icons {
+    justify-self: center;
+    gap: 0.15rem;
+    margin-inline-end: 0;
+  }
+
+  .site-footer__links {
+    justify-self: center;
+    justify-content: center;
+    gap: 0.2rem 1.15rem;
+  }
+
+  .site-footer__copy {
+    margin-block-start: 0.1rem;
+  }
+}
+
+/* the home page with the latest-stories section: the footer follows that section, so it no longer reaches up under the hero */
+html:has([data-latest]) .site-footer {
+  margin-block-start: 0;
+  padding-block-start: 1.7rem;
+  border-block-start: 1px solid color-mix(in srgb, var(--c-cream) 10%, transparent);
+}
